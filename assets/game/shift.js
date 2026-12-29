@@ -121,9 +121,9 @@ function brawl(e) {
 }
 /* الزفة: العريس والعروسة بيرقصوا في القهوة والشغل ماشي، لحد ما تدوس تزفّهم */
 function zaffa(free, kind = 'zaffa') {
-  const s = S, dj = kind === 'dj'; if (__street.zaf) return free(); let got = 0, n = 0; __street.zaffa(kind); float(dj ? 'كاسيتا وصل بالسماعة!' : 'الزفة داخلة!', 0, 300); if (dj) setTimeout(() => S === s && talk({ x: CX - 150, y: 640, who: 'dj' }, VO.CUST.dj.party[0]), 5200);
+  const s = S, dj = kind === 'dj'; if (__street.zaf || (dj && S.seats.some(x => x.c && x.c.who === 'dj'))) return free(); let got = 0, n = 0; __street.zaffa(kind); float(dj ? 'كاسيتا وصل بالكاسيت!' : 'الزفة داخلة!', 0, 300); if (dj) setTimeout(() => S === s && talk({ x: CX - 150, y: 640, who: 'dj' }, VO.CUST.dj.party[0]), 5200);
   const b = document.createElement('button'); b.className = 'btn zfB'; b.textContent = dj ? 'كفاية كده يا كاسيتا!' : 'ألف مبروك! زفّوهم لبرّه'; b.style.top = '214px'; b.style.left = CX - 40 + 'px'; $('sg').append(b); el.zf = b; b.style.visibility = 'hidden';
-  const end = () => { clearInterval(w); drop('zf'); }, w = setInterval(() => { if (S !== s) return clearInterval(w); if (s.over) return end(); if (T.paused || T.shown() || document.hidden) return; n++; if (n > 3) clapFor(1.6); if (n === 6) b.style.visibility = ''; if (n > 6 && n % 4 === 0 && got < 50) { got += 5; s.tips += 5; s.money += 5; float('نقوط +5', CX - 120, 560); Shift.calm(s, .04); } if (n > 90) { end(); __street.zaffaOut(); free(); } }, 1000);
+  const end = () => { clearInterval(w); drop('zf'); $('sg').classList.remove('party'); }, w = setInterval(() => { if (S !== s) return clearInterval(w); if (s.over) return end(); if (T.paused || T.shown() || document.hidden) return; n++; if (n > 6) { clapFor(1.6); if (dj) $('sg').classList.add('party'); } if (n === 6) b.style.visibility = ''; if (n > 6 && n % 4 === 0 && got < 50) { got += 5; s.tips += 5; s.money += 5; float('نقوط +5', CX - 120, 560); Shift.calm(s, .04); } if (n > 90) { end(); __street.zaffaOut(); free(); } }, 1000);
   b.onclick = () => { if (busy || T.shown()) return; end(); __street.zaffaOut(); talk({ x: CX - 150, y: 640, who: dj ? 'dj' : 'groom' }, dj ? VO.CUST.dj.party[1] : VO.CUST.groom.tip[0]); cfg.rep += 3; float('سمعة +3', 0, 300); T.save(); free(); };
 }
 function visitor(e) {
