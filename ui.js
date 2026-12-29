@@ -7,7 +7,7 @@ const save = () => { try { localStorage.setItem('shella', JSON.stringify(cfg)); 
 function paint() { ['deep', 'mid', 'card', 'card2', 'hi', 'dark', 'line', 's1', 's2', 's3'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, TH[cfg.th][i + 1])); }
 /* ---- أصوات قصيرة معمولة بالكود ---- */
 let ac; function snd(k) {
-  if (!cfg.snd || paused) return; try {
+  if (!cfg.snd || paused) return; if (window.__snd && (window.__play && __play.S || ['win', 'dice'].includes(k))) { const m = __snd.MAP[k]; if (m) return __snd.fx(...m); } try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime;
     const hit = (at, f, d, v) => { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 5); n.buffer = b; const q = ac.createBiquadFilter(); q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 2.5; const g = ac.createGain(); g.gain.value = v; n.connect(q).connect(g).connect(ac.destination); n.start(t + at); };
     const bell = (at, f) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + .35); o.connect(g).connect(ac.destination); o.start(t + at); o.stop(t + at + .36); };
@@ -228,6 +228,6 @@ arm(); tick(); setInterval(tick, 5000);
 const start = d => { if (d && d.g && d.g.s && !d.g.s.done) { G = d.g; G.busy = false; G.show = null; token++; $('lobby').style.display = 'none'; $('play').style.display = 'flex'; $('hand').style.display = G.kind === 'tawla' ? 'none' : ''; $('ttl').textContent = GAMES[G.kind].title(G); G.hist = []; GAMES[G.kind].go(G); } };
 const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(() => ({ g: G })); hot.ready ? hot.ready(start) : start(hot.data || {}); }
 window.__native = native; native();
-window.__bg = b => { b && window.__street && __street.mute(true); if (!ac) return; b ? ac.suspend() : paused || ac.resume(); };
+window.__bg = b => { b && window.__snd && __snd.hush(); b && window.__street && __street.mute(true); if (!ac) return; b ? ac.suspend() : paused || ac.resume(); };
 window.__t = { shown, home, tick, get G() { return G; }, begin, call, settings, GAMES, cfg, save, snd, modal, shut, get paused() { return paused; }, audio: () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return ac; } };
 }
