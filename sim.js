@@ -39,7 +39,7 @@ const Shift = {
     const full = s.tray.length >= cap(s), out = s.tray.map(o => s.seats.find(x => x.c && x.c.id === o.id)).filter(Boolean), near = out.sort((a, b) => Math.hypot(a.x - s.w.x, a.y - s.w.y) - Math.hypot(b.x - s.w.x, b.y - s.w.y))[0], old = near && Math.min(...out.map(x => x.c.p / x.c.full)) < .35;
     s.jobs = s.jobs.filter(j => j.k === 'take'); if (near && (full || old || (!s.jobs.length && !s.bar.length))) s.jobs.unshift({ k: 'give', id: near.c.id }); else if (!s.jobs.length && s.bar.length && !full) s.jobs.push({ k: 'pick', id: -s.bar[0].id, want: s.bar[0].id });
   },
-  calm(s, v) { s.seats.forEach(x => { if (x.c && x.c.p > 0) x.c.p = Math.min(x.c.full, x.c.p + x.c.full * v); }); },
+  calm(s, v) { s.seats.forEach(x => { if (x.c && x.c.p > 0) x.c.p = Math.max(x.c.full * .08, Math.min(x.c.full, x.c.p + x.c.full * v)); }); },
   power(s, k) { if (!s.charge) return false; s.charge--; if (k === 'fast') s.fast = 12; if (k === 'calm') Shift.calm(s, .45); if (k === 'big') s.big = 16; return true; },
   poured(s, id, q) { const o = s.bar.find(x => x.id === id); if (o) { o.q = q; if (q === 2) s.perfect++; } },
   event(s, k, ok) {

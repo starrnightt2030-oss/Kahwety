@@ -6,7 +6,8 @@ const cfg = Object.assign({ th: 0, snd: true, pray: true, city: 0, domN: 2 }, ((
 const save = () => { try { localStorage.setItem('shella', JSON.stringify(cfg)); } catch (e) {} };
 function paint() { ['deep', 'mid', 'card', 'card2', 'hi', 'dark', 'line', 's1', 's2', 's3'].forEach((k, i) => document.documentElement.style.setProperty('--' + k, TH[cfg.th][i + 1])); }
 /* ---- أصوات قصيرة معمولة بالكود ---- */
-let ac; function snd(k) {
+let winAt = -9, ac; function snd(k) {
+  if (k === 'win') winAt = performance.now();
   if (!cfg.snd || paused) return; if (window.__snd && (window.__play && __play.S || ['win', 'dice'].includes(k))) { const m = __snd.MAP[k]; if (m) return __snd.fx(...m); } try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime;
     const hit = (at, f, d, v) => { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 5); n.buffer = b; const q = ac.createBiquadFilter(); q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 2.5; const g = ac.createGain(); g.gain.value = v; n.connect(q).connect(g).connect(ac.destination); n.start(t + at); };
@@ -180,7 +181,7 @@ const shayeb = {
 
 /* ================= المشترك ================= */
 const GAMES = { domino, tawla, basra, shayeb };
-function over(g, t, sub, body, fin) { g.busy = true; modal(`<h2>${t}</h2>${sub ? `<p style="text-align:center;font-size:18px">${sub}</p>` : ''}${body}<div class="row"><button class="btn" id="mA">${fin ? 'نلعب تاني' : 'الدور اللي بعده'}</button><button class="btn b" id="mB">القعدة</button></div>`); $('mA').onclick = () => { shut(); begin(g); }; $('mB').onclick = () => { shut(); home(); }; }
+function over(g, t, sub, body, fin) { g.busy = true; if (performance.now() - winAt < 60) { window.__x && __x.hit('table'); const c = cfg.chal; if (c && c.k === g.kind && c.d !== new Date().toDateString()) { c.d = new Date().toDateString(); cfg.money += 100; save(); body += '<p class="nt2">كسبت تحدي الخريطة: 100 ج</p>'; } } modal(`<h2>${t}</h2>${sub ? `<p style="text-align:center;font-size:18px">${sub}</p>` : ''}${body}<div class="row"><button class="btn" id="mA">${fin ? 'نلعب تاني' : 'الدور اللي بعده'}</button><button class="btn b" id="mB">القعدة</button></div>`); $('mA').onclick = () => { shut(); begin(g); }; $('mB').onclick = () => { shut(); home(); }; }
 function begin(g) { token++; G = g; $('lobby').style.display = 'none'; $('play').style.display = 'flex'; $('felt').className = ''; $('felt').innerHTML = ''; $('felt').onclick = null; $('hand').innerHTML = ''; $('hand').onclick = null; $('hand').style.display = g.kind === 'tawla' ? 'none' : ''; $('ttl').textContent = GAMES[g.kind].title(g); GAMES[g.kind].new(g); GAMES[g.kind].go(g); }
 function home() { token++; G = null; $('play').style.display = 'none'; $('lobby').style.display = ''; tick(); window.__play && __play.lobby(); }
 $('back').onclick = () => { if (!G || G.s.done) return home(); modal('<h2>تسيب الدور؟</h2><p style="text-align:center">الدور ده مش هيتحسب.</p><div class="row"><button class="btn" id="mA">كمّل اللعب</button><button class="btn b" id="mB">أيوه، هخرج</button></div>'); $('mA').onclick = shut; $('mB').onclick = () => { shut(); home(); }; };

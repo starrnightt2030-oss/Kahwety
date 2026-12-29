@@ -39,7 +39,7 @@ const ROAD = 260, PAVE = 291, SILL = 306, size = y => .72 + .28 * Math.min(1, Ma
 function place(a, dt = .016) {
   const q = a.X === undefined ? 1 : 1 - Math.exp(-dt * 11); a.X = a.X === undefined ? a.x : a.X + (a.x - a.X) * q; a.Y = a.Y === undefined ? a.y : a.Y + (a.y - a.Y) * q;
   const X = c.CX + a.X, cart = a.img[0] === 'c', k = size(a.Y), bob = a.go ? (cart ? Math.sin(a.t * 8) * .7 : -Math.abs(Math.sin(a.t * 6.5)) * 4) : 0, tilt = a.go && !cart ? Math.sin(a.t * 6.5) * 2 : 0, foot = cart ? 10 : 8, h = a.h * k, w = a.w * k; if (a.im !== a.img) { a.e.firstChild.src = `a/${a.img}.png`; a.im = a.img; }
-  a.e.style.transform = `translate3d(${(X - a.w / 2).toFixed(1)}px,${(a.Y - a.h + foot * k + bob).toFixed(1)}px,0) scale(${k.toFixed(3)})`; a.e.firstChild.style.transform = `rotate(${tilt.toFixed(2)}deg) scaleX(${cart && a.dir > 0 ? -1 : 1})`; a.e.style.zIndex = a.Y < SILL - 2 ? Math.max(1, Math.round((a.Y - 240) / 4)) : Math.round(a.Y);
+  a.e.style.transform = `translate3d(${(X - a.w / 2).toFixed(1)}px,${(a.Y - a.h + foot * k + bob).toFixed(1)}px,0) scale(${k.toFixed(3)})`; a.e.firstChild.style.transform = `rotate(${(a.spin ? a.t * 900 : tilt).toFixed(2)}deg) scaleX(${cart && a.dir > 0 ? -1 : 1})`; a.e.style.zIndex = a.Y < SILL - 2 ? Math.max(1, Math.round((a.Y - 240) / 4)) : Math.round(a.Y);
   if (a.s) { const near = Math.max(0, 1 - Math.abs(a.X) / (c.CX + 90)), wide = a.s.offsetWidth; a.near = .12 + near * .88; if (a.k && !a.cried && near > .25) { a.cried = 1; window.__snd && __snd.say(a.k, WHO[a.k].say); } a.s.style.left = Math.max(6, Math.min(c.CX * 2 - wide - 6, X - wide / 2)) + 'px'; a.s.style.top = a.Y - h - 14 + 'px'; if (a.askE) { a.askE.style.left = Math.max(4, Math.min(c.CX * 2 - a.askE.offsetWidth - 4, X - a.askE.offsetWidth / 2)) + 'px'; const t = a.Y - h - 6 - a.askE.offsetHeight; a.askE.style.top = t + 'px'; a.s.style.top = t - 5 - a.s.offsetHeight + 'px'; }
     a.s.style.opacity = near > .05 && (a.st === 'ask' || (a.st !== 'talk' && a.t % 5 < 3.2)) ? 1 : 0; if (a.b) { a.b.style.left = X - w / 2 + 'px'; a.b.style.top = a.Y - h + 6 + 'px'; a.b.style.width = w + 'px'; a.b.style.height = h + 'px'; } }
 }
@@ -58,6 +58,9 @@ const St = {
   /* حد على الباب بيستأذن: يقف، ويطلع زرارين. yes لازم ترجّع true لما الكلام يبدأ */
   knock(o) { const s = R() < .5 ? -1 : 1, far = c.CX + 90, W = o.k ? WHO[o.k] : { img: 'k_' + o.who, w: 116, h: 164, v: 95 }; return actor({ ...W, ...o, v: 105, side: s, st: 'come', path: [[s * far, PAVE], [c.D, PAVE], [c.D, SILL + 6]] }); },
   out(a, t) { if (!A.includes(a) || a.st === 'out') return; a.st = 'out'; a.done = 0; a.wait = 0; a.seg = 0; a.path = [[a.x, a.y], [c.D, PAVE], [-a.side * (c.CX + 90), PAVE]]; a.askE && a.askE.remove(); a.askE = null; if (t && a.s) { a.s.textContent = t; a.t = 0; } },
+  /* اتنين داخلين بيتخانقوا، وبعدين بيتكرشوا أو يمشوا متصالحين */
+  duo(p, q) { return [[p, -1], [q, 1]].map(([k, s]) => { const a = folk(k, [[s * (c.CX + 90), PAVE], [c.D + s * 6, PAVE], [c.D + s * 26, 400, 99]], 135); a.hold = 1; return a; }); },
+  kick(p, q, y, ok) { [[p, -1], [q, 1]].forEach(([k, s]) => { const a = folk(k, [[c.D + s * 30, y], [c.D + s * 8, 350], [c.D, PAVE], [s * (c.CX + 90), PAVE]], ok ? 95 : 330); a.spin = !ok; }); },
   hawi(yes, no) { A.filter(a => a.k).forEach(kill); return St.knock({ k: 'hawi', yes, no }); },
   /* صوت افتتاح اللعبة: مرة واحدة، ولو المتصفح مانع الصوت يستنى أول لمسة */
   hello() { if (!cfg.snd || hi) return; hi = voice('open'); if (!hi) return; hi.set(.6, false); setTimeout(() => St.hush(), REAL.open ? (REAL.open.len || 20) * 1000 : 5600); }, hush() { if (hi && hi !== 1) hi.stop(); hi = 1; },
@@ -70,7 +73,7 @@ const St = {
       if (next <= 0 && list.length && !c.S.ev && c.S.t < c.S.dur - 6) { if (!A.some(a => a.st) && St.pass(list[0])) { list.push(list.shift()); if (!cfg.met) { cfg.met = 1; c.float('دوس على البياع وهو معدّي', 0, 330); } next = 15 + R() * 6; } else next = 2; } }
     for (const a of A.slice()) {
       if (a.seat) { const k = a.c; if (a.seat.c !== k || k.st !== 'walk') { kill(a); continue; } const q = 1 - k.t / 2, p = along(road(a.seat), q); a.dir = p[0] > a.x ? 1 : -1; a.x = p[0]; a.y = p[1]; a.go = true; if (run) a.t += dt; }
-      else if (run) a.st ? door(a, dt) : step(a, dt); if (a.k === 'hawi') a.img = Math.floor((run ? a.t : performance.now() / 1000) / .5) % 2 ? 'v_hawi1' : 'v_hawi'; if (a.done) { kill(a); continue; } place(a, dt); a.snd && a.snd.set((a.near || 0) * .85, quiet);
+      else if (run) a.st ? door(a, dt) : step(a, dt); if (a.k === 'hawi') a.img = Math.floor((run ? a.t : performance.now() / 1000) / .5) % 2 ? 'v_hawi1' : 'v_hawi'; if (a.done && (!a.hold || a.done === 2)) { kill(a); continue; } place(a, dt); a.snd && a.snd.set((a.near || 0) * .85, quiet);
     }
   }
 };
