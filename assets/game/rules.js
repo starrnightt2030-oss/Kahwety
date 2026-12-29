@@ -137,6 +137,10 @@ const Taw = {
     return out;
   },
   finish(s) {
+    if (s.mode === 'mah') { // حبس الأم: آخر قشاطة على خانة البداية
+      const p = { w: s.pts[24].pin === 'w', b: s.pts[1].pin === 'b' }; if (p.w && p.b) { s.done = { w: -1, pts: 0, mars: false, mother: true, match: -1 }; return true; }
+      for (const l of ['w', 'b']) if (p[l] && !s.pts[abs(opp(l), 24)][opp(l)]) { const k = l === 'w' ? 1 : 0; s.score[k] += 2; s.done = { w: k, pts: 2, mars: true, mother: true, match: s.score[k] >= Taw.target(s.mode) ? k : -1 }; return true; }
+    }
     const c = s.turn; if (s.off[c] < 15) return false; const o = opp(c), k = c === 'w' ? 0 : 1, mars = s.mode !== '31' && s.off[o] === 0;
     const pts = s.mode === '31' ? 15 - s.off[o] : mars ? 2 : 1; s.score[k] += pts; s.done = { w: k, pts, mars, match: s.score[k] >= Taw.target(s.mode) ? k : -1 }; return true;
   },

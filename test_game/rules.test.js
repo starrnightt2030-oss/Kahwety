@@ -2,7 +2,7 @@ const {Dom,Taw,Bas,Sha,Pray,sum}=require('../assets/game/rules.js'),A=require('a
 let c={dom:0,block:0,taw:0,mars:0,bas:0,basra:0,sha:0};
 for(const n of[2,4])for(const mode of['bal','am'])for(let g=0;g<400;g++){let s=Dom.start(n,mode),k=0;while(!s.done&&k++<400){let l=Dom.legal(s);if(!l.length){if(s.stock.length){Dom.draw(s);continue}Dom.pass(s);continue}Dom.play(s,Dom.ai(s));
  const t=s.hands.flat().length+s.stock.length+s.main.length+s.up.length+s.dn.length;A.equal(t,28);for(let i=1;i<s.main.length;i++)A.equal(s.main[i-1][1],s.main[i][0]);for(const a of[s.up,s.dn]){let v=a.length&&s.main[s.sp][0];for(const x of a){A.equal(x[0],v);v=x[1]}}if(s.sp>=0)A.equal(s.main[s.sp][0],s.main[s.sp][1])}A(s.done);c.dom++;c.block+=s.done.blocked}
-for(const mode of['ada','mah','31'])for(let g=0;g<25;g++){let s=Taw.start(mode),k=0;while(!s.done&&k++<900){Taw.roll(s);for(const m of Taw.ai(s)){A(Taw.legal(s).some(x=>x.f===m.f&&x.t===m.t&&x.d===m.d));Taw.apply(s,m)}
+for(const mode of['ada','mah','31'])for(let g=0;g<120;g++){let s=Taw.start(mode),k=0;while(!s.done&&k++<900){Taw.roll(s);for(const m of Taw.ai(s)){A(Taw.legal(s).some(x=>x.f===m.f&&x.t===m.t&&x.d===m.d));Taw.apply(s,m)}
  for(const q of'wb')A.equal(sum(s.pts.map(p=>p[q]))+s.bar[q]+s.off[q],15);for(const p of s.pts){if(mode==='mah'&&p.w&&p.b)A(p.pin&&p[p.pin]===1);else A(!(p.w&&p.b))}if(!Taw.finish(s)){s.dice=[];s.turn=s.turn==='w'?'b':'w'}}A(s.done,mode+' endless');c.taw++;c.mars+=!!s.done.mars;(c[mode]=c[mode]||[]).push(k)}
 for(const m of['ada','mah','31'])c[m]=Math.round(sum(c[m])/c[m].length);
 for(let g=0;g<600;g++){let s=Bas.start();while(!s.done){A(s.hands[s.turn].length);Bas.play(s,Bas.ai(s))}A.equal(s.piles[0].length+s.piles[1].length,52);c.bas++;c.basra+=s.basra[0]+s.basra[1]}
