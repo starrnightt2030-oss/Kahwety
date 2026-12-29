@@ -148,9 +148,9 @@ let walkT = 0, face = 1; const set = (id, v, h) => { const e = $(id); if (e._v !
 let sng = null; const clapFor = t => { S.clap = Math.max(S.clap || 0, t); };
 function song(k, f) { if (!cfg.snd) return null; const a = __snd.own(k) || Object.assign(new Audio(f), { loop: true }); a.volume = 0; a.play().catch(() => {}); return { a, set(v) { a.volume = Math.max(0, Math.min(1, v)); if (v > 0 && a.paused) a.play().catch(() => {}); if (!v) a.pause(); }, stop() { a.onended = null; a.pause(); } }; }
 function shows(dt) {
-  S.clap = Math.max(0, (S.clap || 0) - dt); const g = S.seats.find(x => x.c && x.c.who === 'guest' && x.c.st !== 'walk' && x.c.st !== 'pay');
-  if (g && !sng && !S.sang && !__street.zaf) { S.sang = 1; sng = { id: g.c.id, t: 0, s: song('badria', 'a/song_b.mp3') }; float('بدرية هتغنّي!', 0, 300); }
-  if (sng) { sng.t += dt; if (!g || g.c.id !== sng.id || sng.t > 60) { sng.s && sng.s.stop(); sng = null; float('الله! تسلم الحنجرة', 0, 300); } else { if (sng.s) sng.s.set(cfg.vol.fx * .9); clapFor(1); if (Math.floor(sng.t * 1.4) !== sng.k) { sng.k = Math.floor(sng.t * 1.4); note(g.x, g.y - 150); if (sng.k % 8 === 0) Shift.calm(S, .03); } } }
+  S.clap = Math.max(0, (S.clap || 0) - dt); const g = S.seats.find(x => x.c && x.c.who === 'guest' && x.c.st !== 'walk' && (sng ? x.c.id === sng.id : x.c.st !== 'pay' && S.sang !== x.c.id));
+  if (g && !sng && !__street.zaf) { S.sang = g.c.id; sng = { id: g.c.id, t: 0, s: song('badria', 'a/song_b.mp3') }; const m = sng; if (m.s && !m.s.a.loop) m.s.a.onended = () => { m.t = 99; }; float('بدرية هتغنّي!', 0, 300); }
+  if (sng) { sng.t += dt; if (!g || g.c.id !== sng.id || sng.t > 60) { sng.s && sng.s.stop(); sng = null; float('الله! تسلم الحنجرة', 0, 300); } else { if (sng.s) sng.s.set(cfg.vol.fx * .9); if (g.c.st === 'drink' && S.t < S.dur - 6) g.c.t = Math.max(g.c.t, .5); clapFor(1); if (Math.floor(sng.t * 1.4) !== sng.k) { sng.k = Math.floor(sng.t * 1.4); note(g.x, g.y - 150); if (sng.k % 8 === 0) Shift.calm(S, .03); } } }
   if (S.clap > 0) { S.clT = (S.clT || 0) - dt; if (S.clT <= 0) { S.clT = 3.9; __snd.fx('clap', .45); } } else S.clT = 0;
 }
 function note(x, y) { const e = document.createElement('div'); e.className = 'nte'; e.textContent = Math.random() < .5 ? '♪' : '♫'; e.style.cssText = `left:${CX + x - 10 + Math.random() * 40 - 20}px;top:${y}px`; $('sg').append(e); setTimeout(() => e.remove(), 1700); }
