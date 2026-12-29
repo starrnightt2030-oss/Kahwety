@@ -22,6 +22,7 @@ jobs:
         run: |
           curl -fsSL -o assets/game/a/rx.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf'
           python3 tool/prepare_game.py assets/game
+          echo "window.BUILD = '${{ github.run_number }}';" > assets/game/build.js
           python3 tool/make_manifest.py assets/game ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with: { name: game, path: assets/game, retention-days: 3 }
