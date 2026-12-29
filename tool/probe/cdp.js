@@ -7,5 +7,7 @@
   await ev(`document.getElementById('tRad').click()`);
   const n = await ev(`document.querySelectorAll('[data-l]').length`);
   for (let i = 0; i < n; i++) { await ev(`document.querySelector('[data-l="${i}"]').click()`); await W(9000); console.log(i, await ev(`(()=>{const[a,b,c]=__snd.live;return JSON.stringify([a,b,c&&{paused:c.paused,t:c.currentTime,v:c.volume,rs:c.readyState,ns:c.networkState,err:c.error&&[c.error.code,c.error.message]}])})()`)); }
+  await ev(`__t.shut()`);
+  for (const u of ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/0tpy1h0kxtzuv', 'https://stream.radiojar.com/8s5u5tpdtwzuv.mp3', 'https://n0b.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5', 'https://awwabradio.com/cairo-z', 'https://radio95.radioca.st/stream', 'https://radiohits882.radioca.st/stream', 'https://audio.nrpstream.com/public/nile_fm/playlist.m3u8', 'https://stream.zeno.fm/zsgrfxg71s8uv']) console.log(u, await ev(`new Promise(r=>{const a=new Audio(${JSON.stringify(u)});a.volume=.01;const o=()=>r(JSON.stringify([a.currentTime,a.readyState,a.error&&a.error.message]));a.onerror=()=>{o()};a.play().catch(()=>{});setTimeout(()=>{o();a.pause();a.src=''},9000)})`));
   process.exit();
 })().catch(e => { console.log('FAIL', e); process.exit(1); });

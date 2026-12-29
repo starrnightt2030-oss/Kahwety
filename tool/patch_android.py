@@ -22,6 +22,19 @@ if 'POST_NOTIFICATIONS' not in s:
             </intent-filter>
         </receiver>
     </application>''', 1)
+# إذاعة القرآن بتتحوّل لرابط http من عند السيرفر بتاعها، فبنسمح بالدومين ده بس
+x = app / 'src/main/res/xml'
+x.mkdir(parents=True, exist_ok=True)
+(x / 'network_security_config.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false"/>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>
+''')
+if 'networkSecurityConfig' not in s:
+    s = s.replace('<application', '<application android:networkSecurityConfig="@xml/network_security_config"', 1)
 m.write_text(s)
 
 g = app / 'build.gradle.kts'
