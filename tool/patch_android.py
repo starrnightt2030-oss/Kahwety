@@ -68,4 +68,14 @@ for d in ('drawable', 'drawable-v21'):
     if f.exists():
         f.write_text('<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
                      '    <item><color android:color="#0F3637"/></item>\n</layer-list>\n')
+# من غير القواعد دي R8 بيمسح أنواع Gson، والتذكير المحفوظ بيوقّع التطبيق بعد التحديث أو إعادة التشغيل
+(app / 'proguard-rules.pro').write_text('''-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+-keep class com.dexterous.** { *; }
+-keep class com.google.gson.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+''')
 print('android project ready')
