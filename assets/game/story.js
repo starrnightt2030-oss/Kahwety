@@ -3,8 +3,8 @@ const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg; cfg.ni
 // تسجيلات الأصوات الحقيقية: رقم الليلة ورقم الجملة، والملف في a/v_01-1.mp3
 const REC = {}; ['01-1', '01-3', '02-1', '02-4', '03-2', '04-2', '05-2', '06-3', '07-4', '08-4', '09-2', '10-3', '11-3', '12-4', '01-2', '02-2', '03-1', '04-4', '05-1', '07-3', '09-1', '10-2', '11-2', '12-2', '01-4', '03-4', '06-4', '09-4', '10-4', '11-4', '02-3', '07-2', '10-1', '03-3', '11-1', '04-1', '04-3', '05-3', '05-4', '06-1', '09-3', '12-1', '12-3'].forEach(k => { REC[k] = `a/v_${k}.mp3`; });
 let N = 0, i = 0, timer = 0, full = '', typing = false, au = null;
-const hush = () => { if (au) { au.pause(); au = null; } };
-function speak(id, f) { hush(); if (cfg.snd && REC[id]) { const a = au = new Audio(REC[id]); a.onloadedmetadata = () => { if (au === a) f(a.duration); }; a.play().catch(() => {}); } }
+const hush = () => { window.__snd && __snd.hush(); if (au) { au.pause(); au = null; } };
+function speak(id, f) { hush(); if (cfg.snd && REC[id]) { const a = au = new Audio(REC[id]); a.onloadedmetadata = () => { if (au === a) f(a.duration); }; a.play().catch(() => {}); } else if (window.__snd) __snd.say(NIGHTS[N].l[i][0], NIGHTS[N].l[i][1], 1); }
 function cast(k) { // المتكلم واللي قدامه
   const l = NIGHTS[N].l, prev = l.slice(0, i).reverse().find(x => x[0] !== k), next = l.slice(i + 1).find(x => x[0] !== k), other = (prev || next)[0]; const pair = [...$('stage').children].map(e => e.dataset.k); let two = pair.includes(k) && pair.includes(other) ? pair : pair[0] === k || pair[1] === other ? [k, other] : pair[1] === k || pair[0] === other ? [other, k] : [k, other];
   $('stage').innerHTML = two.map(x => `<img data-k="${x}" src="a/t_${x}_a.png" alt="" class="${x === k ? 'on talk' : ''}">`).join('');
@@ -19,7 +19,7 @@ function step() { hush(); i++; if (i < NIGHTS[N].l.length) return line(); ask();
 function ask() { const [q, ...o] = NIGHTS[N].q; $('stage').querySelectorAll('img').forEach(e => { e.className = 'on'; }); $('who').textContent = 'القرار ليك'; $('line').textContent = q; $('choice').innerHTML = o.map((x, j) => `<button class="btn ${j ? 'b' : ''}" data-o="${j}">${x[0]}<small style="display:block;font:600 14px/1.5 'Readex Pro',Tahoma,sans-serif;text-shadow:none">${x[1]}</small></button>`).join(''); $('choice').querySelectorAll('[data-o]').forEach(b => { b.onclick = e => { e.stopPropagation(); goal(+b.dataset.o); }; }); }
 function goal(j) {
   const n = NIGHTS[N], c = n.q[j + 1], k = nightCfg(N, j, cfg.carry === false), r = QUIPS.night[N][j]; T.modal(`<h2>${n.t}</h2><p style="text-align:center;font-size:17px">اخترت: ${c[0]}<br><span style="color:#ffd88a">${c[1]}</span></p><div class="vis"><img src="a/t_${r[0]}_b.png" alt="${NAMES[r[0]]}"><p>${r[1]}</p></div><div class="game" style="display:block"><h3 style="font-size:25px">هدف الليلة</h3><p style="font-size:17px">${goalText(N, k)}</p><h3 style="font-size:25px;margin-top:10px">لو كسبت</h3><p style="font-size:17px;color:#ffd88a">${n.win}</p></div><button class="btn" id="mA">افتح الباب</button>`);
-  $('mA').onclick = () => { T.shut(); close(); window.__play.begin(N, j); };
+  window.__snd && __snd.say(r[0], r[1], 1); $('mA').onclick = () => { T.shut(); close(); window.__play.begin(N, j); };
 }
 function open(n) { window.__street && __street.hush(); N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n % 12 + 1}: ${NIGHTS[n].t}`; $('story').style.backgroundImage = `url(a/s_${NIGHTS[n].bg}.jpg)`; $('story').classList.add('show'); line(); }
 function close() { hush(); clearInterval(timer); typing = false; $('story').classList.remove('show'); }

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -138,6 +141,52 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   late final WebViewController _web;
   bool _ready = false;
 
+  // الراديو اللايف: صفحة البث الرسمية بتاعة ماسبيرو، بتتفتح فوق اللعبة وممكن تتصغّر وتفضل شغالة.
+  WebViewController? _radio;
+  String _radioName = '';
+  bool _radioOpen = false;
+
+  void _radioMessage(String message) {
+    if (message == 'stop') return _closeRadio();
+    final data = jsonDecode(message) as Map<String, dynamic>;
+    final uri = Uri.parse(data['url'] as String);
+    if (uri.scheme != 'https' || uri.host != 'www.maspero.eg') return;
+    final radio = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.white)
+      ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (r) =>
+            !r.isMainFrame || (Uri.tryParse(r.url)?.host ?? '').endsWith('maspero.eg')
+                ? NavigationDecision.navigate
+                : NavigationDecision.prevent,
+      ));
+    final platform = radio.platform;
+    if (platform is AndroidWebViewController) platform.setMediaPlaybackRequiresUserGesture(false);
+    radio.loadRequest(uri);
+    setState(() {
+      _radio = radio;
+      _radioName = data['name'] as String? ?? '';
+      _radioOpen = true;
+    });
+    _web.runJavaScript('window.__live && __live(true)');
+  }
+
+  void _closeRadio() {
+    _radio?.loadRequest(Uri.parse('about:blank'));
+    setState(() {
+      _radio = null;
+      _radioOpen = false;
+    });
+    _web.runJavaScript('window.__live && __live(false)');
+  }
+
+  Future<List<String>> _pickSongs(FileSelectorParams params) async {
+    final files = await openFiles(acceptedTypeGroups: const [
+      XTypeGroup(label: 'audio', mimeTypes: ['audio/*'], extensions: ['mp3', 'm4a', 'ogg', 'wav']),
+    ]);
+    return [for (final f in files) Uri.file(f.path).toString()];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -155,11 +204,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             ? NavigationDecision.navigate
             : NavigationDecision.prevent,
       ))
-      ..addJavaScriptChannel('Kahwety', onMessageReceived: (m) => _alerts.schedule(m.message));
+      ..addJavaScriptChannel('Kahwety', onMessageReceived: (m) => _alerts.schedule(m.message))
+      ..addJavaScriptChannel('KahwetyRadio', onMessageReceived: (m) => _radioMessage(m.message));
     final platform = _web.platform;
     if (platform is AndroidWebViewController) {
       platform.setMediaPlaybackRequiresUserGesture(false);
       platform.setTextZoom(100);
+      platform.setOnShowFileSelector(_pickSongs);
     }
     _web.loadFile(widget.index);
   }
@@ -179,6 +230,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   }
 
   Future<void> _back() async {
+    if (_radioOpen) return setState(() => _radioOpen = false);
     final handled = await _web.runJavaScriptReturningResult('!!(window.__back && __back())');
     if (handled.toString() != 'true') await SystemNavigator.pop();
   }
@@ -192,8 +244,9 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
         child: Scaffold(
           backgroundColor: _ground,
           body: SafeArea(
-            child: Stack(children: [
+            child: Stack(clipBehavior: Clip.hardEdge, children: [
               WebViewWidget(controller: _web),
+              if (_radio != null) _radioSheet(context),
               if (!_ready)
                 const ColoredBox(
                   color: _ground,
@@ -203,4 +256,49 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           ),
         ),
       );
+
+  /// لما بتتصغّر بتتحرك برّه الشاشة بس، عشان الصوت مايقفش.
+  Widget _radioSheet(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return Positioned(
+      left: _radioOpen ? 0 : size.width * 2,
+      width: size.width,
+      bottom: 0,
+      height: size.height * .72,
+      child: Material(
+        color: const Color(0xFF6B3416),
+        elevation: 12,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+              child: Row(children: [
+                const Icon(Icons.radio, color: _gold),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(_radioName,
+                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))),
+                FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black),
+                    onPressed: () => setState(() => _radioOpen = false),
+                    child: const Text('كمّل لعب')),
+                const SizedBox(width: 8),
+                IconButton(
+                    onPressed: _closeRadio, tooltip: 'اقفل', icon: const Icon(Icons.close, color: Colors.white)),
+              ]),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('دوس تشغيل في الصفحة، وبعدها كمّل لعب والصوت هيفضل شغال',
+                  style: TextStyle(color: Color(0xFFFFE2A0), fontSize: 13)),
+            ),
+            Expanded(child: WebViewWidget(controller: _radio!)),
+          ]),
+        ),
+      ),
+    );
+  }
 }
