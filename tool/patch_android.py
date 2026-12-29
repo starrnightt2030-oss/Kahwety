@@ -11,7 +11,7 @@ s = m.read_text()
 s = re.sub(r'android:label="[^"]*"', 'android:label="حكاوي القهاوي"', s, count=1)
 if 'POST_NOTIFICATIONS' not in s:
     perms = ''.join(f'    <uses-permission android:name="android.permission.{p}"/>\n'
-                    for p in ('POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'SCHEDULE_EXACT_ALARM', 'VIBRATE'))
+                    for p in ('INTERNET', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'SCHEDULE_EXACT_ALARM', 'VIBRATE'))
     s = s.replace('    <application', perms + '    <application', 1)
     pkg = 'com.dexterous.flutterlocalnotifications'
     s = s.replace('    </application>', f'''        <receiver android:exported="false" android:name="{pkg}.ScheduledNotificationReceiver"/>

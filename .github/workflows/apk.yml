@@ -1,4 +1,4 @@
-name: APK
+name: Game
 on:
   push:
     branches: [main]
@@ -6,31 +6,55 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: apk
-  cancel-in-progress: true
+  group: game
 jobs:
-  build:
+  live:
+    name: Send the update to phones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the game rules
+        run: |
+          node test_game/rules.test.js
+          for f in assets/game/*.js; do node --check "$f"; done
+      - name: Prepare the offline game
+        run: |
+          curl -fsSL -o assets/game/a/rx.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf'
+          python3 tool/prepare_game.py assets/game
+          python3 tool/make_manifest.py assets/game ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with: { name: game, path: assets/game, retention-days: 3 }
+      - name: Publish only what changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --depth 1 origin live; then git worktree add /tmp/live FETCH_HEAD; else git worktree add --detach /tmp/live && git -C /tmp/live checkout --orphan live-new && git -C /tmp/live rm -rfq .; fi
+          rsync -a --delete --exclude .git --exclude manifest.json assets/game/ /tmp/live/
+          cd /tmp/live && git add -A && git commit -qm "build ${{ github.run_number }}" --allow-empty && git push origin HEAD:refs/heads/live
+          BASE="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/"
+          python3 "$GITHUB_WORKSPACE/tool/make_manifest.py" /tmp/live ${{ github.run_number }} "$BASE"
+          python3 - <<'PY'
+          import json
+          p = '/tmp/live/manifest.json'
+          m = json.load(open(p))
+          m['files'] = {k: v for k, v in m['files'].items() if k != '.git' and not k.startswith('.git/')}
+          json.dump(m, open(p, 'w'), separators=(',', ':'))
+          PY
+          git add -A && git commit -qm "manifest ${{ github.run_number }}" && git push origin HEAD:refs/heads/live
+  apk:
+    name: APK
+    needs: live
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Check the game rules
-        run: node test_game/rules.test.js
+      - uses: actions/download-artifact@v4
+        with: { name: game, path: assets/game }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - name: Bundle the text font for offline play
-        run: |
-          curl -fsSL -o assets/game/a/rx.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf'
-          python3 - <<'PY'
-          p = 'assets/game/index.html'
-          s = open(p).read()
-          i = s.index('<link rel="stylesheet" href="https://fonts.googleapis.com')
-          s = s[:i] + s[s.index('>', i) + 1:]
-          s = s.replace('<style>', "<style>\n@font-face{font-family:'Readex Pro';src:url(a/rx.ttf);font-weight:160 700}", 1)
-          open(p, 'w').write(s)
-          PY
       - name: Create the Android project
         run: |
           flutter create --platforms=android --org com.kahwety --project-name kahwety .
@@ -40,8 +64,6 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter build apk --release --build-number ${{ github.run_number }}
       - run: cp build/app/outputs/flutter-apk/app-release.apk kahwety.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: kahwety-apk, path: kahwety.apk }
       - name: Publish the test release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

@@ -20,7 +20,7 @@ function goal(j) {
   const n = NIGHTS[N], c = n.q[j + 1], k = nightCfg(N, j); T.modal(`<h2>${n.t}</h2><p style="text-align:center;font-size:17px">اخترت: ${c[0]}<br><span style="color:#ffd88a">${c[1]}</span></p><div class="game" style="display:block"><h3 style="font-size:25px">هدف الليلة</h3><p style="font-size:17px">${k.goal.k === 'money' ? n.goal.replace(/\d+/, k.goal.n) : n.goal}</p><h3 style="font-size:25px;margin-top:10px">لو كسبت</h3><p style="font-size:17px;color:#ffd88a">${n.win}</p></div><button class="btn" id="mA">افتح الباب</button>`);
   $('mA').onclick = () => { T.shut(); close(); window.__play.begin(N, j); };
 }
-function open(n) { N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n + 1}: ${NIGHTS[n].t}`; $('story').style.backgroundImage = `url(a/s_${NIGHTS[n].bg}.jpg)`; $('story').classList.add('show'); line(); }
+function open(n) { N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n % 12 + 1}: ${NIGHTS[n].t}`; $('story').style.backgroundImage = `url(a/s_${NIGHTS[n].bg}.jpg)`; $('story').classList.add('show'); line(); }
 function close() { hush(); clearInterval(timer); typing = false; $('story').classList.remove('show'); }
 $('talk').onclick = () => { if (typing) done(); };
 $('stX').onclick = () => { close(); window.__play.lobby(); };

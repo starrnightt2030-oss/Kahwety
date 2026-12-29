@@ -7,3 +7,5 @@ android/
 pubspec.lock
 .metadata
 kahwety.apk
+assets/game/manifest.json
+assets/game/a/rx.ttf
