@@ -204,3 +204,26 @@ drums(b,0,int(round(t/(q*4))),q,BAL,1.15);n=int(t*SR);x=rev(b[:n+int(1.2*SR)],.9
 # بتاع الزيت بيخبط على الجراكن، وبتاع اللفت بيخبط على البرطمانات
 b=np.zeros(int(SR*3.6));[mixin(b,modal([(150*k,1,.07),(265*k,.6,.05),(430*k,.4,.03)],.4)+pad(tick(900,.03,1)*.5,int(.4*SR)),t,v) for t,k,v in ((0,1,1),(.22,1.15,.7),(.44,1,.9),(.88,1.3,.8),(1.1,1.15,.7),(1.32,1,1),(1.98,1,1),(2.2,1.15,.7),(2.42,1,.9),(2.64,1.3,.8))];save('s_oil',rev(b,.4,.12),.6)
 b=np.zeros(int(SR*3.6));[mixin(b,glass(k,.6),t,v) for t,k,v in ((0,1500,1),(.18,1900,.6),(.36,1500,.8),(.9,1900,.9),(1.08,1500,.6),(1.8,1500,1),(1.98,1900,.6),(2.16,1700,.8),(2.34,1500,.7))];save('s_lift',rev(b,.7,.18),.45)
+
+# غنوة بدرية من غير كلام: نهاوند، كمنجات بترد على القانون
+R=146.83;q=.58;b=np.zeros(int(SR*60));t=.1;st=t
+G1=[(4,1.5),(3,.5),(4,1),(5,1)];G2=[(4,1),(3,.5),(2,.5),(1,1),(2,1)];G3=[(7,1.5),(6,.5),(5,1),(4,1)];G4=[(3,.5),(4,.5),(2,1),(1,.5),(2,.5),(0,1)];RP=[(None,3),(4,.25),(3,.25),(2,.25),(3,.25)]
+for r in range(2):
+    for i,p in enumerate((G1,G2,G1,G4,G3,G2,G3,G4)):
+        s0=t;t=play(b,strings,'nahawand',R*2,p,s0,q,.85,1.02);play(b,qanun,'nahawand',R*2,RP,s0,q,.6,2);play(b,oud,'nahawand',R,[(0,1),(4,1),(0,1),(4,1)],s0,q,.5,1.2)
+        if r: play(b,ney,'nahawand',R*4,p,s0,q,.3)
+drums(b,st,int(round((t-st)/(q*4))),q,WAH,.75);save('song_b',rev(b[:int((t+.3)*SR)],1.4,.22),.8,'64k')
+# مهرجان كاسيتا من غير كلام: سينث وطبلة تقيلة
+def lead(fr,d,v=1): x=np.sign(np.sin(vib(fr,d,6.5,16,.05)))*.5+saw(vib(fr*1.006,d,6.5,16,.05),7)*.5;return f('lowpass',4200,f('highpass',260,x))*env(d,.008,.03)*v*.42
+def boom(v=1): t=T(.42);return np.sin(2*np.pi*(52*t+34*(1-np.exp(-t/.035))*.09*9))*np.exp(-t/.16)*v
+R=164.81;q=.33;b=np.zeros(int(SR*48));t=0
+H1=[(4,.5),(4,.5),(3,.25),(4,.25),(5,.5),(4,.5),(3,.5),(2,1)];H2=[(2,.5),(2,.5),(1,.25),(2,.25),(3,.5),(2,.5),(1,.5),(0,1)];H3=[(7,.25),(7,.25),(6,.5),(7,.25),(7,.25),(6,.5),(5,.5),(4,.5),(5,.5),(4,.5)]
+for r in range(3):
+    for i,p in enumerate((H1,H2,H1,H2,H3,H2,H3,H2)):
+        s0=t;t=play(b,lead if (i//2+r)%2==0 else mizmar,'hijaz',R*2,p,s0,q,.8,.92);[mixin(b,boom(1),s0+k*q*2,1.1) for k in range(2)];[mixin(b,boom(.8),s0+k*q,.9) for k in (1.5,3.5)];[mixin(b,tek(1),s0+k*q,1) for k in (1,2.5,3)];[mixin(b,riq(.9),s0+k*q*.5,.8) for k in range(8)]
+        if i%4==3: [mixin(b,tek(.7),s0+(3+k*.25)*q,.9) for k in range(4)]
+n=int(t*SR);x=rev(b[:n+SR],.5,.1);y=x[:n].copy();y[:SR]+=x[n:n+SR];save('song_dj',np.tanh(y/np.abs(y).max()*2.2),.8,'64k')
+# تسقيف وهتاف الجون
+def clap1(v=1): return pad(tick(1500,.03,1.1),int(.12*SR))*v
+b=np.zeros(int(SR*4.0));[mixin(b,clap1(rng.uniform(.4,1)),k*.5+rng.uniform(0,.05)+j*.004,.5) for k in range(8) for j in range(9)];x=rev(b,.5,.15)[:int(4*SR)];save('s_clap',x,.55)
+d=3.4;b=babble(d,11,2600,14)[:int(d*SR)];e=np.minimum(1,T(d)/.12)*np.exp(-np.maximum(0,T(d)-1.4)/.8);hh=sum(np.sin(vib(fr,d,4.5,30,.1))*g for fr,g in ((392,.3),(523,.25),(330,.3)));b=b/np.abs(b).max()+f('bandpass',[300,2600],rng.normal(size=len(b)))*.22+hh*.12;[mixin(b,clap1(.6),rng.uniform(.3,2.8),.5) for _ in range(50)];save('s_cheer',rev(b*e,.9,.2),.7)

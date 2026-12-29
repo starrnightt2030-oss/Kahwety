@@ -4,10 +4,11 @@
   const send = (method, params = {}) => new Promise(r => { P[++id] = r; w.send(JSON.stringify({ id, method, params })); }), ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.exceptionDetails ? 'EXC ' + JSON.stringify(r.exceptionDetails).slice(0, 300) : r.result.value; }, W = ms => new Promise(r => setTimeout(r, ms));
   await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
   console.log('home', await ev(`JSON.stringify([innerWidth,innerHeight,document.hidden,__t.paused,!!__snd.theme&&[__snd.theme.paused,__snd.theme.currentTime,__snd.theme.volume,__snd.theme.error&&__snd.theme.error.message]])`));
-  await ev(`document.getElementById('tRad').click()`);
-  const n = await ev(`document.querySelectorAll('[data-l]').length`);
-  for (let i = 0; i < n; i++) { await ev(`document.querySelector('[data-l="${i}"]').click()`); await W(9000); console.log(i, await ev(`(()=>{const[a,b,c]=__snd.live;return JSON.stringify([a,b,c&&{paused:c.paused,t:c.currentTime,v:c.volume,rs:c.readyState,ns:c.networkState,err:c.error&&[c.error.code,c.error.message]}])})()`)); }
-  await ev(`__t.shut()`);
-  for (const u of ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/0tpy1h0kxtzuv', 'https://stream.radiojar.com/8s5u5tpdtwzuv.mp3', 'https://n0b.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5', 'https://awwabradio.com/cairo-z', 'https://radio95.radioca.st/stream', 'https://radiohits882.radioca.st/stream', 'https://audio.nrpstream.com/public/nile_fm/playlist.m3u8', 'https://stream.zeno.fm/zsgrfxg71s8uv']) console.log(u, await ev(`new Promise(r=>{const a=new Audio(${JSON.stringify(u)});a.volume=.01;const o=()=>r(JSON.stringify([a.currentTime,a.readyState,a.error&&a.error.message]));a.onerror=()=>{o()};a.play().catch(()=>{});setTimeout(()=>{o();a.pause();a.src=''},9000)})`));
+  console.log('build', await ev('BUILD'), 'state', await ev('window.__updS'), 'popup', await ev(`document.querySelector('#mbox h2')?.textContent+' shown='+__t.shown()`));
+  await ev(`__t.shut();document.getElementById('tRad').click()`);
+  for (const i of [0, 2, 3]) { await ev(`document.querySelector('[data-l="${i}"]').click()`); await W(8000); console.log(i, await ev(`JSON.stringify([__snd.live[0],__snd.live[1],__snd.live[2]&&__snd.live[2].currentTime])`)); }
+  await ev(`__t.shut();__t.settings();[...document.querySelectorAll('#mbox button')].find(b=>b.textContent==='دوّر على تحديث').click()`); await W(6000); console.log('manual check', await ev('window.__updS'), await ev(`document.querySelector('#upB p')?.textContent`));
+  await ev(`__t.shut();__upd('available',99)`); await W(1200);
+  console.log('bar', await ev(`document.querySelector('#upB p')?.textContent+' | '+document.querySelector('#upB .go')?.textContent`));
   process.exit();
 })().catch(e => { console.log('FAIL', e); process.exit(1); });

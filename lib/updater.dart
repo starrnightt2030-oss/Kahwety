@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,8 +7,15 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// رقم التطبيق نفسه. بيزيد لما كود فلاتر يتغير، وساعتها لازم APK جديد.
-const kShell = 2;
-const _live = 'https://raw.githubusercontent.com/starrnightt2030-oss/Kahwety/live/manifest.json';
+const kShell = 3;
+const _repo = 'starrnightt2030-oss/Kahwety';
+
+/// نفس ملف التحديث من 3 أماكن، عشان لو شبكة قافلة واحد فيهم الباقي يشتغل.
+const _manifests = [
+  'https://raw.githubusercontent.com/$_repo/live/manifest.json',
+  'https://api.github.com/repos/$_repo/contents/manifest.json?ref=live',
+  'https://cdn.jsdelivr.net/gh/$_repo@live/manifest.json',
+];
 const apkUrl = 'https://github.com/starrnightt2030-oss/Kahwety/releases/download/test/kahwety.apk';
 
 class NeedsNewApp implements Exception {}
@@ -26,6 +34,9 @@ class _Manifest {
   final String base;
   final Map<String, List<Object>> files;
 }
+
+/// نتيجة آخر محاولة تحديث، وبتتعرض للاعب جوه اللعبة.
+enum UpdateState { latest, updated, unreachable }
 
 /// بيخلي ملفات اللعبة على الموبايل زي آخر نسخة، وبينزّل اللي اتغير بس.
 class Updater {
@@ -47,34 +58,56 @@ class Updater {
     await _write(_installed, utf8.encode(bundled));
   }
 
-  /// بترجع true لو نزل تحديث. من غير نت بترجع false واللعبة تفتح باللي عندها.
-  Future<bool> update(void Function(double) progress) async {
-    final _Manifest next;
-    final String text;
-    try {
-      text = utf8.decode(await _get('$_live?t=${DateTime.now().millisecondsSinceEpoch}', const Duration(seconds: 7)));
-      next = _Manifest.parse(text);
-    } catch (_) {
-      return false;
+  int get build => _read()?.build ?? 0;
+
+  /// رقم آخر نسخة على السيرفر، أو null لو مفيش سيرفر بيرد.
+  Future<int?> latest() async => (await _find())?.build;
+
+  /// بنسأل الأماكن كلها مع بعض وناخد أعلى نسخة. بعد أول رد بنستنى الباقي ثانية ونص بس.
+  Future<_Manifest?> _find() {
+    final done = Completer<_Manifest?>();
+    _Manifest? best;
+    var left = _manifests.length;
+    void finish() {
+      if (!done.isCompleted) done.complete(best);
     }
+
+    for (final url in _manifests) {
+      _get('$url${url.contains('?') ? '&' : '?'}t=${DateTime.now().millisecondsSinceEpoch}', const Duration(seconds: 12))
+          .then((data) {
+        final m = _Manifest.parse(utf8.decode(data));
+        if (best == null || m.build > best!.build) best = m;
+        Timer(const Duration(milliseconds: 1500), finish);
+      }).catchError((Object _) {}).whenComplete(() {
+        if (--left == 0) finish();
+      });
+    }
+    return done.future;
+  }
+
+  Future<UpdateState> update(void Function(double) progress) async {
+    final next = await _find();
+    if (next == null) return UpdateState.unreachable;
     if (next.minShell > kShell) throw NeedsNewApp();
     final mine = _read();
-    if (mine != null && next.build <= mine.build) return false;
+    if (mine != null && next.build <= mine.build) return UpdateState.latest;
 
     final changed = next.files.entries.where((e) => mine?.files[e.key]?.first != e.value.first).toList();
     final total = changed.fold<int>(1, (a, e) => a + (e.value[1] as int));
+    final commit = next.base.split('/').lastWhere((x) => x.isNotEmpty);
+    final hosts = [next.base, 'https://cdn.jsdelivr.net/gh/$_repo@$commit/'];
     var done = 0;
     progress(0);
-    final fresh = Directory('${_dir.path}.new');
-    if (fresh.existsSync()) fresh.deleteSync(recursive: true);
     // كله ينزل ويتراجع الأول على جنب، وبعدها يتنقل مرة واحدة، فمفيش نسخة ناقصة.
-    for (var i = 0; i < changed.length; i += 4) {
-      await Future.wait(changed.skip(i).take(4).map((e) async {
-        final path = e.key.split('/').map(Uri.encodeComponent).join('/');
-        final data = await _get('${next.base}$path', const Duration(seconds: 40));
-        if (sha256.convert(data).toString() != e.value.first) throw const FormatException('file does not match');
-        await _write(File('${fresh.path}/${e.key}'), data);
-        done += data.length;
+    // ولو النت قطع، اللي نزل بيفضل والمرة الجاية بنكمّل عليه.
+    final fresh = Directory('${_dir.path}.new');
+    for (var i = 0; i < changed.length; i += 6) {
+      await Future.wait(changed.skip(i).take(6).map((e) async {
+        final want = e.value.first, to = File('${fresh.path}/${e.key}');
+        if (!to.existsSync() || sha256.convert(to.readAsBytesSync()).toString() != want) {
+          await _write(to, await _file(hosts, e.key, want));
+        }
+        done += e.value[1] as int;
         progress(done / total);
       }));
     }
@@ -83,9 +116,27 @@ class Updater {
       final to = File('${_dir.path}/${e.key}')..parent.createSync(recursive: true);
       File('${fresh.path}/${e.key}').renameSync(to.path);
     }
-    await _write(_installed, utf8.encode(text));
+    await _write(_installed, utf8.encode(jsonEncode(next.raw)));
     if (fresh.existsSync()) fresh.deleteSync(recursive: true);
-    return true;
+    return UpdateState.updated;
+  }
+
+  /// بيجرّب المكانين 3 مرات، وبيبدأ المرة الجاية باللي رد آخر مرة.
+  Future<List<int>> _file(List<String> hosts, String name, Object want) async {
+    final path = name.split('/').map(Uri.encodeComponent).join('/');
+    Object? last;
+    for (var k = 0; k < 3 * hosts.length; k++) {
+      final host = hosts.first;
+      try {
+        final data = await _get('$host$path', const Duration(seconds: 40));
+        if (sha256.convert(data).toString() == want) return data;
+        last = const FormatException('file does not match');
+      } catch (e) {
+        last = e;
+      }
+      if (hosts.first == host) hosts.add(hosts.removeAt(0));
+    }
+    throw HttpException('$last');
   }
 
   _Manifest? _read() {
@@ -105,7 +156,10 @@ class Updater {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 7);
     try {
       return await () async {
-        final res = await (await client.getUrl(Uri.parse(url))).close();
+        final req = await client.getUrl(Uri.parse(url));
+        req.headers.set(HttpHeaders.userAgentHeader, 'kahwety');
+        if (url.contains('api.github.com')) req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github.raw+json');
+        final res = await req.close();
         if (res.statusCode != 200) throw HttpException('${res.statusCode}');
         return res.fold<List<int>>(<int>[], (a, b) => a..addAll(b));
       }()
