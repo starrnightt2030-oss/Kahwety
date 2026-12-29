@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg; cfg.night = cfg.night || 0;
 // تسجيلات الأصوات الحقيقية: رقم الليلة ورقم الجملة، والملف في a/v_01-1.mp3
-const REC = {}; ['01-1', '01-3', '02-1', '02-4', '03-2', '04-2', '05-2', '06-3', '07-4', '08-4', '09-2', '10-3', '11-3', '12-4'].forEach(k => { REC[k] = `a/v_${k}.mp3`; });
+const REC = {}; ['01-1', '01-3', '02-1', '02-4', '03-2', '04-2', '05-2', '06-3', '07-4', '08-4', '09-2', '10-3', '11-3', '12-4', '01-2', '02-2', '03-1', '04-4', '05-1', '07-3', '09-1', '10-2', '11-2', '12-2'].forEach(k => { REC[k] = `a/v_${k}.mp3`; });
 let N = 0, i = 0, timer = 0, full = '', typing = false, au = null;
 const hush = () => { if (au) { au.pause(); au = null; } };
 function speak(id, f) { hush(); if (cfg.snd && REC[id]) { const a = au = new Audio(REC[id]); a.onloadedmetadata = () => { if (au === a) f(a.duration); }; a.play().catch(() => {}); } }
