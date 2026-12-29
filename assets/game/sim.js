@@ -2,7 +2,7 @@
 (function (root) {
 const MENU = { tea: { n: 'شاي', p: 10, t: 2.2 }, coffee: { n: 'قهوة', p: 15, t: 2.9 }, lemon: { n: 'ليمون', p: 20, t: 2.5 }, shisha: { n: 'شيشة', p: 30, t: 4.4 }, mint: { n: 'شاي بالنعناع', p: 15, t: 2.5 }, sahlab: { n: 'سحلب', p: 25, t: 3 },
   karkade: { n: 'كركديه', p: 25, t: 2.4 }, cinn: { n: 'قرفة بالحليب', p: 30, t: 2.8 }, sobia: { n: 'سوبيا', p: 30, t: 2.3 }, mango: { n: 'عصير مانجا', p: 35, t: 2.5 }, basbosa: { n: 'بسبوسة', p: 40, t: 1.8 }, omali: { n: 'أم علي', p: 50, t: 3.6 } };
-const FOLK = { miser: { n: 'عم قرني', w: 1.1, tip: .3 }, hurry: { n: 'مدام شهيرة', w: .74, tip: 1.3 }, regular: { n: 'الحاجة زينات', w: 1.35, tip: 1 }, dither: { n: 'حسام', w: 1.15, tip: 1 }, guest: { n: 'بدرية الحلواني', w: 1, tip: 3 }, dj: { n: 'كاسيتا', w: 1, tip: 1.2 }, seller: { n: 'عم سمير', w: 1.1, tip: 1 }, groom: { n: 'العريس', w: 1.2, tip: 2 }, n1: { n: 'عم بيومي', w: 1.1, tip: 1 }, n2: { n: 'أم كريم', w: 1.05, tip: 1.1 }, n3: { n: 'عم رجب', w: 1.2, tip: .9 }, n4: { n: 'سلمى', w: .95, tip: 1.2 }, n5: { n: 'كريم', w: 1, tip: 1 }, n6: { n: 'ميدو', w: .9, tip: 1 } };
+const FOLK = { miser: { n: 'عم قرني', w: 1.1, tip: .3 }, hurry: { n: 'مدام شهيرة', w: .74, tip: 1.3 }, regular: { n: 'الحاجة زينات', w: 1.35, tip: 1 }, dither: { n: 'حسام', w: 1.15, tip: 1 }, guest: { n: 'بدرية الحلواني', w: 1, tip: 3 }, dj: { n: 'كاسيتا', w: 1, tip: 1.2 }, seller: { n: 'عم سمير', w: 1.1, tip: 1 }, groom: { n: 'العريس', w: 1.2, tip: 2 }, n1: { n: 'عم بيومي', w: 1.1, tip: 1 }, n2: { n: 'أم كريم', w: 1.05, tip: 1.1 }, n3: { n: 'عم رجب', w: 1.2, tip: .9 }, n4: { n: 'سلمى', w: .95, tip: 1.2 }, n5: { n: 'كريم', w: 1, tip: 1 }, n6: { n: 'ميدو', w: .9, tip: 1 }, amthal: { n: 'ست أمثال', w: 1.5, tip: 1.2 } };
 // القهوة بتكبر: عرض المشهد، وعدد الترابيزات في الأول، وأماكنها كلها بالترتيب
 const side = (x, ys) => ys.flatMap(y => [[-x, y], [x, y]]);
 const LAY = [{ w: 390, n: 4, t: side(133, [468, 352, 584]) }, { w: 445, n: 6, t: side(160, [468, 352]).concat([[0, 452], [0, 590]], side(160, [584])) }, { w: 505, n: 9, t: side(190, [462, 352]).concat([[0, 440], [0, 570]], side(190, [572, 682]), [[0, 700]]) }, { w: 565, n: 12, t: side(220, [458, 352, 564]).concat([[0, 430], [0, 550], [0, 670]], side(220, [670, 776]), [[0, 790]]) }];
@@ -14,8 +14,8 @@ function make(cfg, up = {}, rnd = Math.random) {
 const say = (s, k, d) => s.log.push({ k, ...d }), pick = (s, a) => a[Math.floor(s.rnd() * a.length)];
 const cap = s => 2 + s.up.tray + (s.big > 0 ? 3 : 0), slots = s => 1 + s.up.stove + (s.cfg.fire || 0);
 function arrive(s, seat) {
-  const used = s.seats.filter(x => x.c).map(x => x.c.who), c0 = s.cfg, vip = c0.vip && !s.used.vip && s.came >= (c0.vipAt ?? 3), k = vip ? c0.vip : pick(s, c0.folk.filter(f => !used.includes(f))); if (!k) return; if (vip) s.used.vip = 1;
-  const full = 27 * FOLK[k].w * (c0.pat || 1), more = vip ? 0 : s.rnd() < (c0.again ?? .35) ? (s.rnd() < .3 ? 2 : 1) : 0;
+  const used = s.seats.filter(x => x.c).map(x => x.c.who), c0 = s.cfg, vip = c0.vip && !s.used.vip && s.came >= (c0.vipAt ?? 3), host = !vip && c0.host && !s.used.host && s.came >= 1, k = vip ? c0.vip : host ? c0.host : pick(s, c0.folk.filter(f => !used.includes(f))); if (!k) return; if (vip) s.used.vip = 1; if (host) s.used.host = 1;
+  const full = 27 * FOLK[k].w * (c0.pat || 1), more = vip ? 0 : host ? 2 : s.rnd() < (c0.again ?? .35) ? (s.rnd() < .3 ? 2 : 1) : 0;
   seat.c = { id: s.id++, who: k, item: vip && c0.vipItem ? c0.vipItem : pick(s, c0.menu), star: vip ? !!c0.vipStar : s.rnd() < (c0.star || 0), st: 'walk', p: full, full, vip: !!vip, wait: 0, t: 2, more, had: 0, bill: 0, tip: 0, flip: k === 'dither' && s.rnd() < .7 }; s.came++; say(s, 'in', { c: seat.c, seat });
 }
 function served(s, c, q) {
