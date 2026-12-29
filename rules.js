@@ -70,6 +70,17 @@ const Dom = {
     s.done = { w, blocked, pts, pips, match: Dom.winner(s) };
   },
   winner(s) { const [a, b] = s.score; return Math.max(a, b) >= Dom.target && a !== b ? (a > b ? 0 : 1) : -1; },
+  /* المعلم: بيتخيل ورق الباقيين من غير ما يبص عليه (حسب اللي نزل واللي عدّوا فيه)، ويكمّل الدور عشرات المرات، ويختار اللي بيكسب أكتر */
+  think(s, ms = 220) {
+    const p = s.turn, mv = Dom.legal(s); if (mv.length < 2) return mv[0] || null; if (!s.main.length) return Dom.ai(s);
+    const base = { ...s, score: s.score.slice() }, sizes = s.hands.map(h => h.length), sc = mv.map(() => 0), pool = s.hands.flatMap((h, i) => i === p ? [] : h).concat(s.stock), t0 = Date.now(); let k = 0;
+    const world = () => { for (let q = 0; q < 12; q++) { const d = shuffle(pool.slice()), hs = s.hands.map((h, i) => i === p ? h.map(t => t.slice()) : []); let ok = true; const order = sizes.map((_, i) => i).filter(i => i !== p).sort((a, b) => s.lacks[b].length - s.lacks[a].length); for (const i of order) { for (let j = d.length - 1; j >= 0 && hs[i].length < sizes[i]; j--) if (q > 9 || !d[j].some(v => s.lacks[i].includes(v))) hs[i].push(d.splice(j, 1)[0].slice()); if (hs[i].length < sizes[i]) ok = false; } if (ok) return { hs, d }; } return null; };
+    while (k < 400 && (k < 12 || Date.now() - t0 < ms)) { const w = world(); if (!w) return Dom.ai(s); k++;
+      mv.forEach((m, i) => { const c = { ...base, hands: w.hs.map(h => h.slice()), stock: w.d.slice(), main: s.main.slice(), up: s.up.slice(), dn: s.dn.slice(), score: s.score.slice(), lacks: s.lacks.map(l => l.slice()), must: null, done: null }; Dom.play(c, m); let g = 0;
+        while (!c.done && g++ < 120) { const L = Dom.legal(c); if (!L.length) { if (c.stock.length) { Dom.draw(c); continue; } Dom.pass(c); continue; } let b = L[0], bv = -1; for (const x of L) { const t = c.hands[c.turn][x.i], v = t[0] + t[1] + (t[0] === t[1] ? 5 : 0) + Math.random() * 6; if (v > bv) { bv = v; b = x; } } Dom.play(c, b); }
+        sc[i] += (c.score[p % 2] - s.score[p % 2]) - (c.score[1 - p % 2] - s.score[1 - p % 2]) + (c.done && c.done.w >= 0 ? (c.done.w % 2 === p % 2 ? 12 : -12) : 0); }); }
+    return mv[sc.indexOf(Math.max(...sc))];
+  },
   ai(s) {
     const p = s.turn, mv = Dom.legal(s); if (!mv.length) return null; let best = null, bv = -1e9;
     for (const m of mv) {
@@ -158,6 +169,14 @@ const Taw = {
     }
     return v + s.bar[o] * 6 - s.bar[c] * 6;
   },
+  /* المعلم: بياخد أحسن 6 نقلات، ويحسب رد الخصم على كل رمية زهر ممكنة قبل ما يقرر */
+  think(s) {
+    const c = s.turn, o = opp(c), ends = [], seen = new Set(); let cnt = 0;
+    (function go(st, path) { const L = st.off[c] === 15 ? [] : Taw.legal(st); if (!L.length) { ends.push({ v: st.off[c] === 15 ? 1e6 : Taw.value(st, c), st, path }); return; } for (const m of L) { if (++cnt > 2500) return; const n = Taw.clone(st); Taw.apply(n, m); const k = Taw.key(n); if (seen.has(k)) continue; seen.add(k); go(n, path.concat(m)); } })(Taw.clone(s), []);
+    ends.sort((a, b) => b.v - a.v); if (ends.length < 2 || ends[0].v >= 1e6) return ends[0] ? ends[0].path : []; const top = ends.slice(0, 6), bl = new Set(top.map(e => e.path.length)); if (bl.size > 1) return ends[0].path;
+    const reply = st => { let tot = 0; for (let a = 1; a < 7; a++) for (let b = a; b < 7; b++) { let n = Taw.clone(st); n.turn = o; Taw.roll(n, a, b); for (const d of n.dice.slice()) { let bn = null, bv = -1e9; for (const m of Taw.gen(n, d, o)) { const q = Taw.clone(n); Taw.apply(q, m, o); const v = Taw.value(q, o); if (v > bv) { bv = v; bn = q; } } if (bn) n = bn; } tot += (a === b ? 1 : 2) * (Taw.value(n, c) - Taw.value(n, o)) / 2; } return tot / 36; };
+    let best = top[0], bv = -1e9; for (const e of top) { const v = reply(e.st) + e.v * .35; if (v > bv) { bv = v; best = e; } } return best.path;
+  },
   ai(s) { // أحسن تسلسل نقلات
     const c = s.turn, seen = new Set(); let best = [], bv = -1e9, cnt = 0;
     (function go(st, path) {
@@ -208,6 +227,15 @@ const Bas = {
     if (rows[0].cards === rows[1].cards) carry = s.carry + 30; else rows[rows[0].cards > rows[1].cards ? 0 : 1].most = 30 + s.carry;
     rows.forEach((r, p) => { r.sum = r.most + r.pts + r.bas; s.score[p] += r.sum; });
     const [a, b] = s.score; s.done = { rows, carry, match: Math.max(a, b) >= Bas.target && a !== b ? (a > b ? 0 : 1) : -1 };
+  },
+  /* المعلم: فاكر الورق اللي نزل كله، وبيجرّب كل ورقة قدام إيدين كتير ممكنة عند الخصم */
+  think(s, ms = 200) {
+    const p = s.turn, h = s.hands[p]; if (h.length < 2) return 0; const unk = s.hands[1 - p].concat(s.deck), no = s.hands[1 - p].length, sc = h.map(() => 0), t0 = Date.now(), W = c => 1.15 + (c.r === 11 || c.r === 1 ? 1 : 0) + (c.r === 2 && c.s === 'C' ? 2 : 0) + (c.r === 10 && c.s === 'D' ? 3 : 0); let k = 0;
+    while (k < 300 && (k < 10 || Date.now() - t0 < ms)) { k++; const u = shuffle(unk.slice()), hand = u.splice(0, no);
+      h.forEach((_, i) => { const st = { hands: p ? [hand.slice(), h.slice()] : [h.slice(), hand.slice()], floor: s.floor.slice(), last: s.last }; let q = p, f = i, v = 0;
+        while (true) { const c = st.hands[q].splice(f, 1)[0], t = Bas.take(c, st.floor), g = q === p ? 1 : -1; if (t.idx.length) { v += g * (W(c) + sum(t.idx.map(j => W(st.floor[j]))) + (t.basra ? 10 : 0)); st.floor = st.floor.filter((_, j) => !t.idx.includes(j)); st.last = q; } else st.floor = st.floor.concat(c); q = 1 - q; if (!st.hands[q].length) break; f = Bas.ai({ hands: st.hands, floor: st.floor, turn: q }); }
+        if (!u.length) v += (st.last === p ? 1 : -1) * sum(st.floor.map(W)); else { const jack = st.hands.flat().length; v -= jack; } if (h[i].r === 11 || komi(h[i])) v -= 2.5; sc[i] += v; }); }
+    return sc.indexOf(Math.max(...sc));
   },
   ai(s) {
     const h = s.hands[s.turn]; let best = 0, bv = -1e9;

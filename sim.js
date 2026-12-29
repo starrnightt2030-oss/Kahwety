@@ -1,15 +1,23 @@
 // محرك الوردية: زباين وطلبات وجرسون، من غير رسم. الصفر في نص القهوة بالعرض
 (function (root) {
 const MENU = { tea: { n: 'شاي', p: 10, t: 2.2 }, coffee: { n: 'قهوة', p: 15, t: 2.9 }, lemon: { n: 'ليمون', p: 20, t: 2.5 }, shisha: { n: 'شيشة', p: 30, t: 4.4 }, mint: { n: 'شاي بالنعناع', p: 15, t: 2.5 }, sahlab: { n: 'سحلب', p: 25, t: 3 },
-  karkade: { n: 'كركديه', p: 25, t: 2.4 }, cinn: { n: 'قرفة بالحليب', p: 30, t: 2.8 }, sobia: { n: 'سوبيا', p: 30, t: 2.3 }, mango: { n: 'عصير مانجا', p: 35, t: 2.5 }, basbosa: { n: 'بسبوسة', p: 40, t: 1.8 }, omali: { n: 'أم علي', p: 50, t: 3.6 } };
+  karkade: { n: 'كركديه', p: 25, t: 2.4 }, cinn: { n: 'قرفة بالحليب', p: 30, t: 2.8 }, sobia: { n: 'سوبيا', p: 30, t: 2.3 }, mango: { n: 'عصير مانجا', p: 35, t: 2.5 }, basbosa: { n: 'بسبوسة', p: 40, t: 1.8 }, omali: { n: 'أم علي', p: 50, t: 3.6 }, yansoon: { n: 'ينسون', p: 12, t: 2 }, helba: { n: 'حلبة', p: 16, t: 2.4 }, tamr: { n: 'تمر هندي', p: 20, t: 1.6 }, asab: { n: 'عصير قصب', p: 24, t: 2 }, gawafa: { n: 'جوافة بلبن', p: 29, t: 2.4 }, nescafe: { n: 'نسكافيه', p: 32, t: 2.4 }, farawla: { n: 'فراولة', p: 36, t: 2.5 }, capp: { n: 'كابتشينو', p: 42, t: 3 }, hotch: { n: 'هوت شوكليت', p: 48, t: 3 }, rozlaban: { n: 'رز بلبن', p: 54, t: 2.2 }, konafa: { n: 'كنافة', p: 64, t: 3.2 } };
 const FOLK = { miser: { n: 'عم قرني', w: 1.1, tip: .3 }, hurry: { n: 'مدام شهيرة', w: .74, tip: 1.3 }, regular: { n: 'الحاجة زينات', w: 1.35, tip: 1 }, dither: { n: 'حسام', w: 1.15, tip: 1 }, guest: { n: 'بدرية الحلواني', w: 1, tip: 3 }, dj: { n: 'كاسيتا', w: 1, tip: 1.2 }, seller: { n: 'عم سمير', w: 1.1, tip: 1 }, groom: { n: 'العريس', w: 1.2, tip: 2 }, n1: { n: 'عم بيومي', w: 1.1, tip: 1 }, n2: { n: 'أم كريم', w: 1.05, tip: 1.1 }, n3: { n: 'عم رجب', w: 1.2, tip: .9 }, n4: { n: 'سلمى', w: .95, tip: 1.2 }, n5: { n: 'كريم', w: 1, tip: 1 }, n6: { n: 'ميدو', w: .9, tip: 1 }, amthal: { n: 'ست أمثال', w: 1.5, tip: 1.2 } };
 // المشهد: الشارع والباب فوق، والنصبة على اليمين (عرضها 206)، والترابيزات في الباقي. الصفر في النص
-const grid = (xs, ys) => ys.flatMap(y => xs.slice().reverse().map(x => [x, y]));
-const LAY = [{ w: 440, n: 4, t: grid([-158, -28], [455, 590]).concat([[110, 725], [-28, 722], [-158, 722], [110, 842]]) }, { w: 470, n: 6, t: grid([-172, -42], [455, 585, 715]).concat([[100, 722], [-42, 840], [-172, 840], [100, 842]]) }, { w: 530, n: 9, t: grid([-208, -96, 16], [450, 575, 700]).concat([[140, 712], [16, 822], [-96, 822], [140, 830]]) }, { w: 600, n: 12, t: grid([-240, -125, -10], [448, 565, 682, 799]).concat([[110, 706], [215, 712], [110, 822], [215, 826]]) }];
+const LAY = [{ w: 460, n: 4, max: 7 }, { w: 470, n: 6, max: 10 }, { w: 530, n: 9, max: 14 }, { w: 600, n: 12, max: 17 }];
+/* صفوف منظمة: جنب النصبة ترابيزتين، وتحتها صفوف بعرض القهوة، وفي النص ممر فاضي لزيكا والزباين */
+function arrange(w, n, end = 820) {
+  const a = w / 2 - 62, x2 = -a + Math.max(106, Math.min(128, a + w / 2 - 294)), C = w >= 520 ? 4 : 3, b = Math.round(a * .39), col = C === 4 ? { 1: [-b], 2: [-a, a], 3: [-a, -b, a], 4: [-a, -b, b, a] } : { 1: [0], 2: [-a, a], 3: [-a, 0, a] };
+  for (let e = end; e < 2400; e += 40) for (let R = 2; R < 8; R++) {
+    const p = (e - 460) / (R - 1); if (p < 118) break; const ys = Array.from({ length: R }, (_, i) => Math.round(460 + p * i)), F = ys.filter(y => y >= 725).length, T = R - F, left = n - 2 * T; if (!F || left < F || left > F * C) continue;
+    const out = []; let f = 0; ys.forEach(y => { if (y < 725) out.push([-a, y], [Math.round(x2), y]); else { f++; const k = Math.floor(left / F) + (f > F - left % F ? 1 : 0); col[k].forEach(x => out.push([Math.round(x), y])); } }); return out;
+  }
+}
+const side = x => x >= 60 ? -56 : 56;
 const stand = s => [s.L.w / 2 - 216, 518], EL = ['n4', 'n5', 'n6', 'dj', 'dither'];
 function make(cfg, up = {}, rnd = Math.random) {
   const L = LAY[cfg.size || 0], s = { cfg, L, up: Object.assign({ tray: 0, slip: 0, stove: 0, lantern: 0, table: 0, store: 0, grind: 0, ceil: 0, till: 0, cush: 0 }, up), auto: false, t: 0, dur: cfg.dur || 80, money: 0, tips: 0, served: 0, lost: 0, combo: 0, best: 0, perfect: 0, came: 0, joy: 0, joyN: 0, drum: 0, q: [], bar: [], fire: [], tray: [], job: null, jobs: [], w: { x: L.w / 2 - 216, y: 518, dir: 1, go: false }, path: [], spawn: .5, ev: null, evs: (cfg.evs || []).map(e => ({ ...e })).sort((a, b) => a.at - b.at), charge: 0, fast: 0, big: 0, log: [], id: 1, over: null, used: {}, rnd };
-  const n = Math.min(L.t.length, L.n + s.up.table + (cfg.seats || 0)); s.seats = L.t.slice(0, n).map((p, i) => ({ i, x: p[0], y: p[1], c: null })); return s;
+  const n = Math.min(L.max, L.n + s.up.table + (cfg.seats || 0)); s.seats = arrange(L.w, n).map((p, i) => ({ i, x: p[0], y: p[1], c: null })); return s;
 }
 const say = (s, k, d) => s.log.push({ k, ...d }), pick = (s, a) => a[Math.floor(s.rnd() * a.length)];
 const cap = s => 2 + s.up.tray + (s.big > 0 ? 3 : 0), slots = s => 1 + s.up.stove + (s.cfg.fire || 0);
@@ -26,10 +34,10 @@ function route(s, tx, ty) { // بيمشي في الممرات بين الصفو�
   const w = s.w; if (Math.abs(w.x - tx) < 18) return [[tx, ty]]; const rows = [...new Set(s.seats.map(x => x.y))], gaps = [345, ...rows.map(y => y + 36)], g = gaps.reduce((a, b) => Math.abs(b - w.y) + Math.abs(b - ty) < Math.abs(a - w.y) + Math.abs(a - ty) ? b : a); return [[w.x, g], [tx, g], [tx, ty]];
 }
 const Shift = {
-  MENU, FOLK, LAY, make, cap, stand,
+  MENU, FOLK, LAY, make, cap, stand, arrange, side,
   tap(s, seat) { // دوسة على ترابيزة. بترجع 'pay' لو الزبون عايز يحاسب
     const c = seat.c; if (!c || c.st === 'drink' || c.st === 'walk') return; if (c.st === 'pay') return 'pay'; const has = j => s.jobs.concat(s.job || []).some(x => x.k === j && x.id === c.id);
-    if (c.st === 'want') { if (!has('take')) s.jobs.push({ k: 'take', id: c.id }); return; }
+    if (c.st === 'want') { c.tk = 1; if (!has('take')) s.jobs.push({ k: 'take', id: c.id }); return; }
     if (has('give')) return; if (s.tray.some(o => o.id === c.id)) return void s.jobs.push({ k: 'give', id: c.id });
     if (s.bar.some(o => o.id === c.id) && !s.auto) say(s, 'onbar', { c }); else say(s, 'wait', { c });
   },
@@ -52,14 +60,14 @@ const Shift = {
     if (!s.ev && s.evs.length && s.t >= s.evs[0].at && !closing) { s.ev = { ...s.evs.shift() }; s.ev.left = { ball: 5.5, cat: 6 }[s.ev.k] || 99; say(s, 'event', { e: s.ev }); }
     if (s.ev && s.ev.left < 90) { s.ev.left -= dt; if (s.ev.left <= 0) { const k = s.ev.k; say(s, 'miss', { e: k }); Shift.event(s, k, false); } }
     const dark = s.ev && s.ev.k === 'dark' ? (s.up.lantern || s.cfg.torch ? 1.05 : 1.7) : 1;
-    for (const x of s.seats) { const c = x.c; if (!c) continue; if (c.st === 'walk') { c.t -= dt; if (c.t <= 0) { c.st = 'want'; say(s, 'sat', { c }); } continue; } if (c.st === 'drink') { c.t -= dt; if (c.t <= 0) { if (c.more && s.t < s.dur - 4) { c.more--; c.item = pick(s, s.cfg.menu); c.star = false; c.st = 'want'; c.p = c.full; c.wait = 0; say(s, 'again', { c }); } else c.st = 'pay'; } continue; } if (c.st === 'pay') continue; c.wait += dt; c.p -= dt * dark;
+    for (const x of s.seats) { const c = x.c; if (!c) continue; if (c.st === 'walk') { c.t -= dt; if (c.t <= 0) { c.tk = 0, c.st = 'want'; say(s, 'sat', { c }); } continue; } if (c.st === 'drink') { c.t -= dt; if (c.t <= 0) { if (c.more && s.t < s.dur - 4) { c.more--; c.item = pick(s, s.cfg.menu); c.star = false; c.tk = 0, c.st = 'want'; c.p = c.full; c.wait = 0; say(s, 'again', { c }); } else c.st = 'pay'; } continue; } if (c.st === 'pay') continue; c.wait += dt; c.p -= dt * dark;
       if (c.flip && c.st === 'ok' && c.wait > 4) { const i = s.q.findIndex(o => o.id === c.id); if (i >= 0) { const m = s.cfg.menu.filter(k => k !== c.item); c.item = pick(s, m.length ? m : [c.item]); s.q[i].item = c.item; say(s, 'flip', { c }); } c.flip = false; }
       if (c.p <= 0) { const id = c.id, not = o => o.id !== id; s.q = s.q.filter(not); s.fire = s.fire.filter(not); s.bar = s.bar.filter(not); s.tray = s.tray.filter(not); s.jobs = s.jobs.filter(j => Math.abs(j.id) !== id); if (s.job && Math.abs(s.job.id) === id) s.job = null; s.combo = 0; if (c.had) { c.st = 'pay'; c.tip = 0; say(s, 'sulk', { c }); continue; } say(s, 'gone', { c, seat: x }); s.lost++; s.joyN++; if (c.vip) s.vipWait = 999; x.c = null; } }
     while (s.fire.length < slots(s) && s.q.length) { const o = s.q.shift(); const t = MENU[o.item].t * (1 - .13 * s.up.grind); s.fire.push({ ...o, l: t, T: t }); }
     for (const o of s.fire) o.l -= dt; for (const o of s.fire.filter(o => o.l <= 0)) { s.bar.push({ id: o.id, item: o.item, star: o.star, q: 1 }); say(s, 'ready', { o }); } s.fire = s.fire.filter(o => o.l > 0);
     s.w.go = false; if (s.auto && !s.job) Shift.next(s); if (!s.job && s.jobs.length) { s.job = s.jobs.shift(); s.path = null; }
     if (s.job) { const j = s.job, x = j.k === 'pick' ? null : s.seats.find(q => q.c && q.c.id === j.id); if (j.k !== 'pick' && !x) { s.job = null; return; }
-      if (!s.path) { const [tx, ty] = x ? [x.x + 56, x.y + 4] : stand(s); s.path = route(s, tx, ty); }
+      if (!s.path) { const [tx, ty] = x ? [x.x + side(x.x), x.y + 4] : stand(s); s.path = route(s, tx, ty); }
       let v = 190 * (1 + .16 * s.up.slip + (s.cfg.speed || 0) + .07 * (s.cfg.size || 0)) * (s.fast > 0 ? 1.7 : 1) * dt;
       while (v > 0 && s.path.length) { const [tx, ty] = s.path[0], dx = tx - s.w.x, dy = ty - s.w.y, d = Math.hypot(dx, dy); if (Math.abs(dx) > 2) s.w.dir = dx > 0 ? 1 : -1; if (d > v) { s.w.x += dx / d * v; s.w.y += dy / d * v; s.w.go = true; v = 0; } else { s.w.x = tx; s.w.y = ty; v -= d; s.path.shift(); } }
       if (!s.path.length) { s.job = null; s.path = null;

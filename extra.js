@@ -47,7 +47,7 @@ function news(who, name, f) {
   $('mB').onclick = end; draw(); return { solve: s => { sel = s; w[s].forEach((c, k) => { if (!put[s][k]) $('cwT').onclick({ target: { closest: () => ({ dataset: { c } }) } }); }); } , p };
 }
 /* ===== الخناقة ===== */
-const PAIR = [['n5', 'n6'], ['n1', 'miser'], ['dither', 'dj'], ['n3', 'seller']].map(p => [...p, ...p.map(k => VO.CUST[k].fight[0])]);
+const PAIR = [['n5', 'n6'], ['dither', 'dj'], ['n3', 'seller']].map(p => [...p, ...p.map(k => VO.CUST[k].fight[0])]);
 const BAM = ['طاخ!', 'طراخ!', 'بوم!', 'آآه!', 'خد دي!', 'لأ مش أنا!'];
 window.__x = { panel, take, tasks, hit, bonus, quest, news, PAIR, BAM, cross, waiting, dot, streak, get canTake() { return canTake(); }, greet() { dot(); if (canTake() && (cfg.level || 0) > 0 && !T.shown() && !cfg.seen) { cfg.seen = 1; setTimeout(() => { if (!T.shown() && !(__play.S) && !$('story').classList.contains('show') && !T.G) panel(); }, 900); } } };
 delete cfg.seen;
