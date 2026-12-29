@@ -1,0 +1,57 @@
+"""بيظبط مشروع الأندرويد اللي بيطلعه `flutter create`: الاسم والأذونات والتوقيع والأيقونة."""
+import pathlib
+import re
+import shutil
+
+root = pathlib.Path(__file__).resolve().parent.parent
+app = root / 'android' / 'app'
+
+m = app / 'src/main/AndroidManifest.xml'
+s = m.read_text()
+s = re.sub(r'android:label="[^"]*"', 'android:label="حكاوي القهاوي"', s, count=1)
+if 'POST_NOTIFICATIONS' not in s:
+    perms = ''.join(f'    <uses-permission android:name="android.permission.{p}"/>\n'
+                    for p in ('POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'SCHEDULE_EXACT_ALARM', 'VIBRATE'))
+    s = s.replace('    <application', perms + '    <application', 1)
+    pkg = 'com.dexterous.flutterlocalnotifications'
+    s = s.replace('    </application>', f'''        <receiver android:exported="false" android:name="{pkg}.ScheduledNotificationReceiver"/>
+        <receiver android:exported="false" android:name="{pkg}.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+    </application>''', 1)
+m.write_text(s)
+
+g = app / 'build.gradle.kts'
+s = g.read_text()
+if 'coreLibraryDesugaring' not in s:
+    s, n = re.subn(r'compileOptions \{', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', s, count=1)
+    assert n, 'compileOptions not found'
+    s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+if 'signingConfigs {' not in s:
+    s, n = re.subn(r'(\n    buildTypes \{)', r'''
+    signingConfigs {
+        create("shared") {
+            storeFile = file("../../tool/test-signing.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+\1''', s, count=1)
+    assert n, 'buildTypes not found'
+    s, n = re.subn(r'signingConfigs\.getByName\("debug"\)', 'signingConfigs.getByName("shared")', s)
+    assert n, 'release signing line not found'
+g.write_text(s)
+
+for icon in (root / 'tool/icons').glob('mipmap-*'):
+    for f in icon.iterdir():
+        shutil.copy(f, app / 'src/main/res' / icon.name / f.name)
+for d in ('drawable', 'drawable-v21'):
+    f = app / 'src/main/res' / d / 'launch_background.xml'
+    if f.exists():
+        f.write_text('<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                     '    <item><color android:color="#0F3637"/></item>\n</layer-list>\n')
+print('android project ready')

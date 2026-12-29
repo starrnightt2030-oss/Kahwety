@@ -1,0 +1,9 @@
+.dart_tool/
+.idea/
+build/
+android/
+*.iml
+.flutter-plugins*
+pubspec.lock
+.metadata
+kahwety.apk

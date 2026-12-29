@@ -1,0 +1,49 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the game rules
+        run: node test_game/rules.test.js
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Bundle the text font for offline play
+        run: |
+          curl -fsSL -o assets/game/a/rx.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf'
+          python3 - <<'PY'
+          p = 'assets/game/index.html'
+          s = open(p).read()
+          i = s.index('<link rel="stylesheet" href="https://fonts.googleapis.com')
+          s = s[:i] + s[s.index('>', i) + 1:]
+          s = s.replace('<style>', "<style>\n@font-face{font-family:'Readex Pro';src:url(a/rx.ttf);font-weight:160 700}", 1)
+          open(p, 'w').write(s)
+          PY
+      - name: Create the Android project
+        run: |
+          flutter create --platforms=android --org com.kahwety --project-name kahwety .
+          rm -rf test
+          python3 tool/patch_android.py
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --release --build-number ${{ github.run_number }}
+      - run: cp build/app/outputs/flutter-apk/app-release.apk kahwety.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: kahwety-apk, path: kahwety.apk }
+      - name: Publish the test release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete test --yes --cleanup-tag || true
+          gh release create test kahwety.apk --target "$GITHUB_SHA" --prerelease --title "نسخة تجربة ${{ github.run_number }}" --notes "نزّل kahwety.apk وافتحه على موبايل أندرويد."

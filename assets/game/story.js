@@ -1,0 +1,29 @@
+{
+const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg; cfg.night = cfg.night || 0;
+const REC = {}; // تسجيلات الأصوات الحقيقية لما تجهز: REC['01-1'] = 'v/01-1.mp3'
+let N = 0, i = 0, timer = 0, full = '', typing = false, au = null;
+const hush = () => { if (au) { au.pause(); au = null; } };
+function speak(id) { hush(); if (cfg.snd && REC[id]) { au = new Audio(REC[id]); au.play().catch(() => {}); } }
+function cast(k) { // المتكلم واللي قدامه
+  const l = NIGHTS[N].l, prev = l.slice(0, i).reverse().find(x => x[0] !== k), next = l.slice(i + 1).find(x => x[0] !== k), other = (prev || next)[0]; const pair = [...$('stage').children].map(e => e.dataset.k); let two = pair.includes(k) && pair.includes(other) ? pair : pair[0] === k || pair[1] === other ? [k, other] : pair[1] === k || pair[0] === other ? [other, k] : [k, other];
+  $('stage').innerHTML = two.map(x => `<img data-k="${x}" src="a/t_${x}_a.png" alt="" class="${x === k ? 'on talk' : ''}">`).join('');
+}
+function done() { typing = false; clearInterval(timer); $('line').textContent = full; const e = $('stage').querySelector('.on'); if (e) { e.classList.remove('talk'); e.src = `a/t_${e.dataset.k}_a.png`; } $('choice').innerHTML = `<button class="btn" id="nxB">${i < NIGHTS[N].l.length - 1 ? 'وبعدين؟' : 'يلا بينا'}</button>`; $('nxB').onclick = ev => { ev.stopPropagation(); step(); }; }
+function line() {
+  const [k, t] = NIGHTS[N].l[i]; full = t; typing = true; cast(k); $('who').style.display = ''; $('who').textContent = NAMES[k]; $('choice').innerHTML = ''; let c = 0; $('line').innerHTML = '';
+  speak(String(N + 1).padStart(2, '0') + '-' + (i + 1)); clearInterval(timer);
+  timer = setInterval(() => { if (T.paused) return; c++; $('line').innerHTML = ''; $('line').append(t.slice(0, c)); const r = document.createElement('span'); r.textContent = t.slice(c); $('line').append(r); const e = $('stage').querySelector('.on'); if (e && c % 3 === 0) e.src = `a/t_${k}_${c % 6 ? 'b' : 'a'}.png`; if (c >= t.length) done(); }, 42);
+}
+function step() { hush(); i++; if (i < NIGHTS[N].l.length) return line(); ask(); }
+function ask() { const [q, ...o] = NIGHTS[N].q; $('stage').querySelectorAll('img').forEach(e => { e.className = 'on'; }); $('who').textContent = 'القرار ليك'; $('line').textContent = q; $('choice').innerHTML = o.map((x, j) => `<button class="btn ${j ? 'b' : ''}" data-o="${j}">${x[0]}<small style="display:block;font:600 14px/1.5 'Readex Pro',Tahoma,sans-serif;text-shadow:none">${x[1]}</small></button>`).join(''); $('choice').querySelectorAll('[data-o]').forEach(b => { b.onclick = e => { e.stopPropagation(); goal(+b.dataset.o); }; }); }
+function goal(j) {
+  const n = NIGHTS[N], c = n.q[j + 1], k = nightCfg(N, j); T.modal(`<h2>${n.t}</h2><p style="text-align:center;font-size:17px">اخترت: ${c[0]}<br><span style="color:#ffd88a">${c[1]}</span></p><div class="game" style="display:block"><h3 style="font-size:25px">هدف الليلة</h3><p style="font-size:17px">${k.goal.k === 'money' ? n.goal.replace(/\d+/, k.goal.n) : n.goal}</p><h3 style="font-size:25px;margin-top:10px">لو كسبت</h3><p style="font-size:17px;color:#ffd88a">${n.win}</p></div><button class="btn" id="mA">افتح الباب</button>`);
+  $('mA').onclick = () => { T.shut(); close(); window.__play.begin(N, j); };
+}
+function open(n) { N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n + 1}: ${NIGHTS[n].t}`; $('story').style.backgroundImage = `url(a/s_${NIGHTS[n].bg}.jpg)`; $('story').classList.add('show'); line(); }
+function close() { hush(); clearInterval(timer); typing = false; $('story').classList.remove('show'); }
+$('talk').onclick = () => { if (typing) done(); };
+$('stX').onclick = () => { close(); window.__play.lobby(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+window.__story = { hush, open };
+}
