@@ -1,9 +1,10 @@
 {
 const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg; cfg.night = cfg.night || 0;
-const REC = {}; // تسجيلات الأصوات الحقيقية لما تجهز: REC['01-1'] = 'v/01-1.mp3'
+// تسجيلات الأصوات الحقيقية: رقم الليلة ورقم الجملة، والملف في a/v_01-1.mp3
+const REC = {}; ['01-1', '01-3', '02-1', '02-4', '03-2', '04-2', '05-2', '06-3', '07-4', '08-4', '09-2', '10-3', '11-3', '12-4'].forEach(k => { REC[k] = `a/v_${k}.mp3`; });
 let N = 0, i = 0, timer = 0, full = '', typing = false, au = null;
 const hush = () => { if (au) { au.pause(); au = null; } };
-function speak(id) { hush(); if (cfg.snd && REC[id]) { au = new Audio(REC[id]); au.play().catch(() => {}); } }
+function speak(id, f) { hush(); if (cfg.snd && REC[id]) { const a = au = new Audio(REC[id]); a.onloadedmetadata = () => { if (au === a) f(a.duration); }; a.play().catch(() => {}); } }
 function cast(k) { // المتكلم واللي قدامه
   const l = NIGHTS[N].l, prev = l.slice(0, i).reverse().find(x => x[0] !== k), next = l.slice(i + 1).find(x => x[0] !== k), other = (prev || next)[0]; const pair = [...$('stage').children].map(e => e.dataset.k); let two = pair.includes(k) && pair.includes(other) ? pair : pair[0] === k || pair[1] === other ? [k, other] : pair[1] === k || pair[0] === other ? [other, k] : [k, other];
   $('stage').innerHTML = two.map(x => `<img data-k="${x}" src="a/t_${x}_a.png" alt="" class="${x === k ? 'on talk' : ''}">`).join('');
@@ -11,8 +12,8 @@ function cast(k) { // المتكلم واللي قدامه
 function done() { typing = false; clearInterval(timer); $('line').textContent = full; const e = $('stage').querySelector('.on'); if (e) { e.classList.remove('talk'); e.src = `a/t_${e.dataset.k}_a.png`; } $('choice').innerHTML = `<button class="btn" id="nxB">${i < NIGHTS[N].l.length - 1 ? 'وبعدين؟' : 'يلا بينا'}</button>`; $('nxB').onclick = ev => { ev.stopPropagation(); step(); }; }
 function line() {
   const [k, t] = NIGHTS[N].l[i]; full = t; typing = true; cast(k); $('who').style.display = ''; $('who').textContent = NAMES[k]; $('choice').innerHTML = ''; let c = 0; $('line').innerHTML = '';
-  speak(String(N + 1).padStart(2, '0') + '-' + (i + 1)); clearInterval(timer);
-  timer = setInterval(() => { if (T.paused) return; c++; $('line').innerHTML = ''; $('line').append(t.slice(0, c)); const r = document.createElement('span'); r.textContent = t.slice(c); $('line').append(r); const e = $('stage').querySelector('.on'); if (e && c % 3 === 0) e.src = `a/t_${k}_${c % 6 ? 'b' : 'a'}.png`; if (c >= t.length) done(); }, 42);
+  clearInterval(timer); const tick = () => { if (T.paused) return; c++; $('line').innerHTML = ''; $('line').append(t.slice(0, c)); const r = document.createElement('span'); r.textContent = t.slice(c); $('line').append(r); const e = $('stage').querySelector('.on'); if (e && c % 3 === 0) e.src = `a/t_${k}_${c % 6 ? 'b' : 'a'}.png`; if (c >= t.length) done(); }; timer = setInterval(tick, 42);
+  speak(String(N + 1).padStart(2, '0') + '-' + (i + 1), d => { if (!typing || full !== t) return; clearInterval(timer); timer = setInterval(tick, Math.max(25, d * 920 / t.length)); }); // الكتابة تمشي مع الصوت
 }
 function step() { hush(); i++; if (i < NIGHTS[N].l.length) return line(); ask(); }
 function ask() { const [q, ...o] = NIGHTS[N].q; $('stage').querySelectorAll('img').forEach(e => { e.className = 'on'; }); $('who').textContent = 'القرار ليك'; $('line').textContent = q; $('choice').innerHTML = o.map((x, j) => `<button class="btn ${j ? 'b' : ''}" data-o="${j}">${x[0]}<small style="display:block;font:600 14px/1.5 'Readex Pro',Tahoma,sans-serif;text-shadow:none">${x[1]}</small></button>`).join(''); $('choice').querySelectorAll('[data-o]').forEach(b => { b.onclick = e => { e.stopPropagation(); goal(+b.dataset.o); }; }); }

@@ -47,6 +47,7 @@ if 'signingConfigs {' not in s:
 g.write_text(s)
 
 for icon in (root / 'tool/icons').glob('mipmap-*'):
+    (app / 'src/main/res' / icon.name).mkdir(parents=True, exist_ok=True)
     for f in icon.iterdir():
         shutil.copy(f, app / 'src/main/res' / icon.name / f.name)
 for d in ('drawable', 'drawable-v21'):
