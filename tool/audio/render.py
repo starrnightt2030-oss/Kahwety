@@ -167,3 +167,6 @@ b=np.zeros(int(SR*4));[mixin(b,wood(520+120*(i%2),.09)*(1 if i%4 in(0,2) else .7
 b=np.zeros(int(SR*3));[mixin(b,modal([(k*2500,1,.5),(k*4100,.7,.35),(k*6300,.5,.2)],.9),t,g) for t,k,g in ((0,1,.8),(.17,1.06,.5),(.34,1,.8),(.68,1,.9),(.85,1.06,.5),(1.02,1,.8),(1.36,1,1),(1.7,1.06,.6),(1.87,1,.8))];save('s_erk',rev(b,.7,.18),.45)
 b=np.zeros(int(SR*7));s=play(b,ney,'bayati',587.33,[(4,1),(3,.5),(2,.5),(3,1),(1,.5),(0,1.5),(None,1)],0,.5,.7);save('s_fol',rev(b[:int(s*SR)],1.5,.4),.4)
 t=T(3.2);x=saw(2*np.pi*np.cumsum(np.full(len(t),46.)+1.5*np.sin(2*np.pi*3*t))/SR,20)+f('lowpass',500,rng.normal(size=len(t)))*.8;x=loop(f('lowpass',700,x),2.4,.6);save('s_motor',x,.4)
+if __name__=='__main__' and os.environ.get('X'):
+    x=np.zeros(int(SR*.35));y=f('bandpass',[700,5200],rng.normal(size=int(.09*SR)))*np.exp(-T(.09)/.016);x[:len(y)]+=y*2.2;z=modal([(240,1,.03),(420,.5,.02)],.2);x[:len(z)]+=z*.6;save('s_slap',rev(x,.35,.12),.75)
+    b=np.zeros(int(SR*1.4));mixin(b,wood(210,.3)*2,0);[mixin(b,glass(rng.uniform(1800,4200),.3),.03+rng.exponential(.12),rng.uniform(.3,1)) for _ in range(22)];save('s_crash',rev(b,.6,.2),.7)

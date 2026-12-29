@@ -146,17 +146,23 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   String _radioName = '';
   bool _radioOpen = false;
 
+  // صفحات البث الرسمية بس. أي لينك تاني مابيتفتحش جوه التطبيق.
+  static const _stations = [
+    'maspero.eg', '9090.fm', '95-fm.com', 'radiohits882.com', 'nilefm.com', 'youtube.com', //
+  ];
+  static bool _allowed(String host) => _stations.any((s) => host == s || host.endsWith('.$s'));
+
   void _radioMessage(String message) {
     if (message == 'stop') return _closeRadio();
     final data = jsonDecode(message) as Map<String, dynamic>;
     final uri = Uri.parse(data['url'] as String);
-    if (uri.scheme != 'https' || uri.host != 'www.maspero.eg') return;
+    if (uri.scheme != 'https' || !_allowed(uri.host)) return;
     final radio = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (r) =>
-            !r.isMainFrame || (Uri.tryParse(r.url)?.host ?? '').endsWith('maspero.eg')
+            !r.isMainFrame || _allowed(Uri.tryParse(r.url)?.host ?? '')
                 ? NavigationDecision.navigate
                 : NavigationDecision.prevent,
       ));
@@ -205,7 +211,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             : NavigationDecision.prevent,
       ))
       ..addJavaScriptChannel('Kahwety', onMessageReceived: (m) => _alerts.schedule(m.message))
-      ..addJavaScriptChannel('KahwetyRadio', onMessageReceived: (m) => _radioMessage(m.message));
+      ..addJavaScriptChannel('KahwetyRadio2', onMessageReceived: (m) => _radioMessage(m.message));
     final platform = _web.platform;
     if (platform is AndroidWebViewController) {
       platform.setMediaPlaybackRequiresUserGesture(false);
