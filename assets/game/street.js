@@ -2,15 +2,17 @@
 {
 const T = window.__t, cfg = T.cfg, R = Math.random, rnd = a => a[Math.floor(R() * a.length)];
 /* تسجيلات حقيقية: حط الملف في مجلد a واكتب اسمه هنا، واللي مالوش ملف بيشتغل بنغمة مؤقتة. at = الثانية اللي يبدأ منها */
-const REAL = { hawi: { f: 'a/s_hawi.mp3' }, candy: { f: 'a/s_candy.mp3' }, gas: { f: 'a/s_gas.mp3' }, lamp: { f: 'a/s_motor.mp3', v: .5 }, roba: { f: 'a/s_hoof.mp3', v: .6 }, karo: { f: 'a/s_hoof.mp3', v: .6 }, erk: { f: 'a/s_erk.mp3', v: .7 }, fol: { f: 'a/s_fol.mp3', v: .7 }, open: { f: 'a/s_open.mp3', len: 6 } };
+const REAL = { hawi: { f: 'a/s_hawi.mp3' }, candy: { f: 'a/s_candy.mp3' }, gas: { f: 'a/s_gas.mp3' }, lamp: { f: 'a/s_motor.mp3', v: .5 }, roba: { f: 'a/s_hoof.mp3', v: .6 }, karo: { f: 'a/s_hoof.mp3', v: .6 }, erk: { f: 'a/s_erk.mp3', v: .7 }, fol: { f: 'a/s_fol.mp3', v: .7 }, open: { f: 'a/s_open.mp3', len: 6 }, zaffa: { f: 'a/s_zaffa.mp3' }, oil: { f: 'a/s_oil.mp3', v: .7 }, lift: { f: 'a/s_lift.mp3', v: .7 } };
 const WHO = {
   gas: { img: 'c_gas', w: 238, h: 136, v: 58, say: VO.SELL.gas.call }, lamp: { img: 'c_lamp', w: 223, h: 136, v: 44, say: VO.SELL.lamp.call }, roba: { img: 'c_roba', w: 255, h: 136, v: 40, say: VO.SELL.roba.call },
   karo: { img: 'c_karo', w: 255, h: 136, v: 40, say: VO.SELL.karo.call }, veg: { img: 'c_veg', w: 204, h: 136, v: 46, say: VO.SELL.veg.call },
+  oil: { img: 'c_oil', w: 213, h: 136, v: 42, say: VO.SELL.oil.call }, lift: { img: 'c_lift', w: 213, h: 136, v: 42, say: VO.SELL.lift.call },
   erk: { img: 'v_erk', w: 146, h: 180, v: 44, say: VO.SELL.erk.call }, fol: { img: 'v_fol', w: 146, h: 180, v: 42, say: VO.SELL.fol.call }, candy: { img: 'v_candy', w: 146, h: 180, v: 70, say: VO.SELL.candy.call }, hawi: { img: 'v_hawi', w: 146, h: 180, v: 88, say: VO.SELL.hawi.call }
 };
 let c = null, A = [], next = 0, walkers = 0, traffic = 0, hi = null, list = [], id = 0, t = 0;
 function voice(k) {
-  if (!cfg.snd) return null; const rec = REAL[k];
+  if (!cfg.snd) return null; const own = window.__snd && __snd.own && __snd.own(k); if (own) return { set(v, q) { if (q) own.pause(); else { if (own.paused) own.play().catch(() => {}); own.volume = Math.max(0, Math.min(1, v * cfg.vol.fx)); } }, stop() { own.pause(); own.onended = null; } };
+  const rec = REAL[k];
   if (rec) { const a = new Audio(rec.f); a.loop = true; a.volume = 0; if (rec.at) a.currentTime = rec.at; a.play().catch(() => {}); return { set(v, q) { if (q) a.pause(); else { if (a.paused) a.play().catch(() => {}); a.volume = Math.max(0, Math.min(1, v * (rec.v || 1) * cfg.vol.fx)); } }, stop() { a.pause(); a.src = ''; } }; }
   return null;
 }
@@ -40,7 +42,7 @@ function place(a, dt = .016) {
   const q = a.X === undefined ? 1 : 1 - Math.exp(-dt * 11); a.X = a.X === undefined ? a.x : a.X + (a.x - a.X) * q; a.Y = a.Y === undefined ? a.y : a.Y + (a.y - a.Y) * q;
   const X = c.CX + a.X, cart = a.img[0] === 'c', k = size(a.Y), bob = a.go ? (cart ? Math.sin(a.t * 8) * .7 : -Math.abs(Math.sin(a.t * 6.5)) * 4) : 0, tilt = a.go && !cart ? Math.sin(a.t * 6.5) * 2 : 0, foot = cart ? 10 : 8, h = a.h * k, w = a.w * k; if (a.im !== a.img) { a.e.firstChild.src = `a/${a.img}.png`; a.im = a.img; }
   a.e.style.transform = `translate3d(${(X - a.w / 2).toFixed(1)}px,${(a.Y - a.h + foot * k + bob).toFixed(1)}px,0) scale(${k.toFixed(3)})`; a.e.firstChild.style.transform = `rotate(${(a.spin ? a.t * 900 : tilt).toFixed(2)}deg) scaleX(${cart && a.dir > 0 ? -1 : 1})`; a.e.style.zIndex = a.Y < SILL - 2 ? Math.max(1, Math.round((a.Y - 240) / 4)) : Math.round(a.Y);
-  if (a.s) { const near = Math.max(0, 1 - Math.abs(a.X) / (c.CX + 90)), wide = a.s.offsetWidth; a.near = .12 + near * .88; if (a.k && !a.cried && near > .25) { a.cried = 1; window.__snd && __snd.say(a.k, WHO[a.k].say); } a.s.style.left = Math.max(6, Math.min(c.CX * 2 - wide - 6, X - wide / 2)) + 'px'; a.s.style.top = a.Y - h - 14 + 'px'; if (a.askE) { a.askE.style.left = Math.max(4, Math.min(c.CX * 2 - a.askE.offsetWidth - 4, X - a.askE.offsetWidth / 2)) + 'px'; const t = a.Y - h - 6 - a.askE.offsetHeight; a.askE.style.top = t + 'px'; a.s.style.top = t - 5 - a.s.offsetHeight + 'px'; }
+  if (a.s) { const near = Math.max(0, 1 - Math.abs(a.X) / (c.CX + 90)), wide = a.s.offsetWidth; a.near = .12 + near * .88; if (a.k && !a.cried && near > .25) { a.cried = 1; window.__snd && __snd.say(a.k, WHO[a.k].say); } a.s.style.left = Math.max(6, Math.min(c.CX * 2 - wide - 6, X - wide / 2)) + 'px'; a.s.style.top = Math.max(80, a.Y - h - (a.k && !a.st ? 44 : 14)) + 'px'; if (a.askE) { a.askE.style.left = Math.max(4, Math.min(c.CX * 2 - a.askE.offsetWidth - 4, X - a.askE.offsetWidth / 2)) + 'px'; const t = a.Y - h - 6 - a.askE.offsetHeight; a.askE.style.top = t + 'px'; a.s.style.top = t - 5 - a.s.offsetHeight + 'px'; }
     a.s.style.opacity = near > .05 && (a.st === 'ask' || (a.st !== 'talk' && a.t % 5 < 3.2)) ? 1 : 0; if (a.b) { a.b.style.left = X - w / 2 + 'px'; a.b.style.top = a.Y - h + 6 + 'px'; a.b.style.width = w + 'px'; a.b.style.height = h + 'px'; } }
 }
 /* طريق الزبون: من الرصيف للباب، وبعدين في الممر جنب ترابيزته */
@@ -49,8 +51,8 @@ const along = (p, q) => { const d = p.slice(1).map((b, i) => Math.hypot(b[0] - p
 const folk = (who, path, v) => actor({ img: 'k_' + who, who, w: 104, h: 147, path, v });
 const St = {
   WHO, REAL, road,
-  start(ctx, n) { St.stop(); St.hush(); c = ctx; t = 0; next = n ? 7 : 16; walkers = 1; traffic = 3; const all = n ? ['gas', 'lamp', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy'] : ['gas', 'karo', 'veg']; list = all.sort(() => R() - .5); if (n === 1 && !cfg.stars[1]) list = ['candy', 'roba', 'lamp', 'gas']; },
-  stop() { while (A.length) kill(A[0]); c = null; },
+  start(ctx, n) { St.stop(); St.hush(); c = ctx; t = 0; next = n ? 7 : 16; walkers = 1; traffic = 3; const all = n ? ['gas', 'lamp', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift'] : ['gas', 'karo', 'veg']; list = all.sort(() => R() - .5); if (n === 1 && !cfg.stars[1]) list = ['candy', 'roba', 'lamp', 'gas']; },
+  stop() { St.zaf = null; while (A.length) kill(A[0]); c = null; },
   /* زبون داخل: مكانه بيمشي مع عدّاد المحرك */
   enter(x) { const k = x.c, a = folk(k.who, [[0, 0], [0, 1]], 0); a.seat = x; a.c = k; },
   leave(who, x) { const s = R() < .5 ? -1 : 1, p = road(x).reverse(); p.push([s * (c.CX + 80), PAVE]); folk(who, p, 175); },
@@ -60,6 +62,9 @@ const St = {
   out(a, t) { if (!A.includes(a) || a.st === 'out') return; a.st = 'out'; a.done = 0; a.wait = 0; a.seg = 0; a.path = [[a.x, a.y], [c.D, PAVE], [-a.side * (c.CX + 90), PAVE]]; a.askE && a.askE.remove(); a.askE = null; if (t && a.s) { a.s.textContent = t; a.t = 0; } },
   /* اتنين داخلين بيتخانقوا، وبعدين بيتكرشوا أو يمشوا متصالحين */
   duo(p, q) { return [[p, -1], [q, 1]].map(([k, s]) => { const a = folk(k, [[s * (c.CX + 90), PAVE], [c.D + s * 6, PAVE], [c.D + s * 26, 400, 99]], 135); a.hold = 1; return a; }); },
+  /* الزفة: داخلين يرقصوا، وبيفضلوا لحد ما اللاعب يزفّهم على برّه */
+  zaffa() { const D = c.D, m = [['miz', -108, 362], ['drum', 58, 356], ['groom', -60, 396], ['bride', 4, 402]].map(([k, x, y], i) => { const a = actor({ img: `z_${k}_0`, z: k, w: 122, h: 157, v: 105, hold: 1, path: [[c.CX + 100 + (3 - i) * 62, PAVE], [D + x * .2, PAVE], [D + x, y]] }); a.e.classList.add('dnc'); a.e.firstChild.style.animationDelay = -i * .13 + 's'; return a; }); m[2].snd = voice('zaffa'); m[2].loud = 1; St.zaf = m; return m; },
+  zaffaOut() { (St.zaf || []).forEach((a, i) => { a.hold = 0; a.done = 0; a.seg = 0; a.path = [[a.x, a.y], [c.D + (i % 2 ? 14 : -14), 340], [c.D, PAVE], [-c.CX - 100 - i * 40, PAVE]]; a.v = 95; }); St.zaf = null; },
   kick(p, q, y, ok) { [[p, -1], [q, 1]].forEach(([k, s]) => { const a = folk(k, [[c.D + s * 30, y], [c.D + s * 8, 350], [c.D, PAVE], [s * (c.CX + 90), PAVE]], ok ? 95 : 330); a.spin = !ok; }); },
   hawi(yes, no) { A.filter(a => a.k).forEach(kill); return St.knock({ k: 'hawi', yes, no }); },
   /* صوت افتتاح اللعبة: مرة واحدة، ولو المتصفح مانع الصوت يستنى أول لمسة */
@@ -73,7 +78,7 @@ const St = {
       if (next <= 0 && list.length && !c.S.ev && c.S.t < c.S.dur - 6) { if (!A.some(a => a.st) && St.pass(list[0])) { list.push(list.shift()); if (!cfg.met) { cfg.met = 1; c.float('دوس على البياع وهو معدّي', 0, 330); } next = 15 + R() * 6; } else next = 2; } }
     for (const a of A.slice()) {
       if (a.seat) { const k = a.c; if (a.seat.c !== k || k.st !== 'walk') { kill(a); continue; } const q = 1 - k.t / 2, p = along(road(a.seat), q); a.dir = p[0] > a.x ? 1 : -1; a.x = p[0]; a.y = p[1]; a.go = true; if (run) a.t += dt; }
-      else if (run) a.st ? door(a, dt) : step(a, dt); if (a.k === 'hawi') a.img = Math.floor((run ? a.t : performance.now() / 1000) / .5) % 2 ? 'v_hawi1' : 'v_hawi'; if (a.done && (!a.hold || a.done === 2)) { kill(a); continue; } place(a, dt); a.snd && a.snd.set((a.near || 0) * .85, quiet);
+      else if (run) a.st ? door(a, dt) : step(a, dt); if (a.z) a.img = `z_${a.z}_${Math.floor(performance.now() / 310 + (a.z === 'bride' ? 1 : 0)) % 2}`; if (a.k === 'hawi') a.img = Math.floor((run ? a.t : performance.now() / 1000) / .5) % 2 ? 'v_hawi1' : 'v_hawi'; if (a.done && (!a.hold || a.done === 2)) { kill(a); continue; } place(a, dt); a.snd && a.snd.set(a.loud ? (a.x > c.CX || a.x < -c.CX ? .35 : 1) : (a.near || 0) * .85, quiet);
     }
   }
 };
