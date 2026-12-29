@@ -214,6 +214,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       ..addJavaScriptChannel('KahwetyRadio2', onMessageReceived: (m) => _radioMessage(m.message));
     final platform = _web.platform;
     if (platform is AndroidWebViewController) {
+      if (const bool.fromEnvironment('PROBE')) AndroidWebViewController.enableDebugging(true);
       platform.setMediaPlaybackRequiresUserGesture(false);
       platform.setTextZoom(100);
       platform.setOnShowFileSelector(_pickSongs);
