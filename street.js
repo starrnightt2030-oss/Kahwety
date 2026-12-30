@@ -3,6 +3,9 @@
 const T = window.__t, cfg = T.cfg, R = Math.random, rnd = a => a[Math.floor(R() * a.length)];
 /* تسجيلات حقيقية: حط الملف في مجلد a واكتب اسمه هنا، واللي مالوش ملف بيشتغل بنغمة مؤقتة. at = الثانية اللي يبدأ منها */
 const REAL = { hawi: { f: 'a/s_hawi.mp3' }, candy: { f: 'a/s_candy.mp3' }, gas: { f: 'a/s_gas.mp3' }, lamp: { f: 'a/s_motor.mp3', v: .5 }, roba: { f: 'a/s_hoof.mp3', v: .6 }, karo: { f: 'a/s_hoof.mp3', v: .6 }, erk: { f: 'a/s_erk.mp3', v: .7 }, fol: { f: 'a/s_fol.mp3', v: .7 }, open: { f: 'a/s_open.mp3', len: 6 }, zaffa: { f: 'a/s_zaffa.mp3' }, badria: { f: 'a/song_b.mp3' }, dj: { f: 'a/song_dj.mp3' }, oil: { f: 'a/s_oil.mp3', v: .7 }, lift: { f: 'a/s_lift.mp3', v: .7 } };
+/* إيقاع مؤقت لحد ما تسجيلك ييجي: د = دُم، ت = تك */
+const BEAT = { gor: ['د.تتد.ت.', 128, 1], nuba: ['د.ت.ت.د.ت.ت.', 176, 1.35], shaby: ['د.د.تتد.', 118, .9], eidmilad: ['د..ت..', 150, 1.2], eidom: ['د...ت...', 84, 1.1], sebou: ['د.د.ت.د.', 140, 1.7], grad: ['د.تتد.ت.', 132, 1.1] }; let AC = null;
+function beat([p, bpm, f]) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } const G = AC.createGain(); G.gain.value = 0; G.connect(AC.destination); let i = 0, nx = AC.currentTime + .05, dead = 0; const hit = (t, lo) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime((lo ? 150 : 420) * f, t); o.frequency.exponentialRampToValueAtTime((lo ? 62 : 240) * f, t + .12); g.gain.setValueAtTime(lo ? .9 : .4, t); g.gain.exponentialRampToValueAtTime(.001, t + (lo ? .28 : .09)); o.connect(g).connect(G); o.start(t); o.stop(t + .3); }, w = setInterval(() => { if (dead) return clearInterval(w); while (nx < AC.currentTime + .25) { const c = p[i++ % p.length]; if (c !== '.') hit(nx, c === 'د'); nx += 30 / bpm; } if (nx < AC.currentTime) nx = AC.currentTime + .05; }, 90); AC.resume && AC.resume(); return { set(v, q) { G.gain.value = q ? 0 : Math.max(0, Math.min(.8, v * cfg.vol.fx * .6)); }, stop() { dead = 1; clearInterval(w); G.gain.value = 0; } }; }
 const WHO = {
   gas: { img: 'c_gas', w: 238, h: 136, v: 58, say: VO.SELL.gas.call }, lamp: { img: 'c_lamp', w: 223, h: 136, v: 44, say: VO.SELL.lamp.call }, roba: { img: 'c_roba', w: 255, h: 136, v: 40, say: VO.SELL.roba.call },
   karo: { img: 'c_karo', w: 255, h: 136, v: 40, say: VO.SELL.karo.call }, veg: { img: 'c_veg', w: 255, h: 136, v: 46, say: VO.SELL.veg.call },
@@ -14,7 +17,7 @@ function voice(k) {
   if (!cfg.snd) return null; const own = window.__snd && __snd.own && __snd.own(k); if (own) return { set(v, q) { if (q) own.pause(); else { if (own.paused) own.play().catch(() => {}); own.volume = Math.max(0, Math.min(1, v * cfg.vol.fx)); } }, stop() { own.pause(); own.onended = null; } };
   const rec = REAL[k];
   if (rec) { const a = new Audio(rec.f); a.loop = true; a.volume = 0; if (rec.at) a.currentTime = rec.at; a.play().catch(() => {}); return { set(v, q) { if (q) a.pause(); else { if (a.paused) a.play().catch(() => {}); a.volume = Math.max(0, Math.min(1, v * (rec.v || 1) * cfg.vol.fx)); } }, stop() { a.pause(); a.src = ''; } }; }
-  return null;
+  return BEAT[k] ? beat(BEAT[k]) : null;
 }
 /* كل واحد ماشي: صورة ومسار. النقط بالنسبة لنص الباب */
 function actor(o) {
@@ -47,10 +50,10 @@ function place(a, dt = .016) { // الرسم في المحرك، وهنا الك
 /* طريق الزبون: من الرصيف للباب، وبعدين في الممر جنب ترابيزته */
 const road = (x, i = 2) => { const D = c.D, [gx, gy] = Shift.gate(x, i), [dx, dy] = Shift.CHAIR[i]; return [[D, PAVE], [D, 330], ...Shift.walk(c.S, D, 330, gx, gy), [x.x + dx * .97, x.y + dy * .97]]; };
 const along = (p, q) => { const d = p.slice(1).map((b, i) => Math.hypot(b[0] - p[i][0], b[1] - p[i][1])); let l = d.reduce((a, b) => a + b, 0) * q; for (let i = 0; i < d.length; i++) { if (l <= d[i]) { const f = d[i] ? l / d[i] : 0; return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f]; } l -= d[i]; } return p[p.length - 1]; };
-const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam', 'hay', 'seha', 'kahr', 'dabet', 'x8', 'x5', 'x6', 'samir', 'coal']);
+const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam', 'hay', 'seha', 'kahr', 'dabet', 'x8', 'x5', 'x6', 'samir', 'coal', 'awad']);
 const folk = (who, path, v) => actor({ img: 'k_' + who, who, walk: 1, w: 104, h: 147, path, v }), DNK = { c_roba: 1, c_karo: 1, c_veg: 1, c_lift: 1 };
 const St = {
-  WHO, REAL, road,
+  voice, WHO, REAL, road,
   start(ctx, n) { St.stop(); St.hush(); c = ctx; t = 0; next = n ? 7 : 16; walkers = 1; traffic = 3; const all = n ? ['gas', 'lamp', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift'] : ['gas', 'karo', 'veg']; list = all.sort(() => R() - .5); if (n === 1 && !cfg.stars[1]) list = ['candy', 'roba', 'lamp', 'gas']; },
   stop() { St.zaf = null; while (A.length) kill(A[0]); c = null; },
   /* زبون داخل: مكانه بيمشي مع عدّاد المحرك */
@@ -63,7 +66,7 @@ const St = {
   /* اتنين داخلين بيتخانقوا، وبعدين بيتكرشوا أو يمشوا متصالحين */
   duo(p, q) { return [[p, -1], [q, 1]].map(([k, s]) => { const a = folk(k, [[s * (c.CX + 90), PAVE], [c.D + s * 6, PAVE], [c.D + s * 42, 420, 99]], 135); a.hold = 1; return a; }); },
   /* الزفة: داخلين يرقصوا، وبيفضلوا لحد ما اللاعب يزفّهم على برّه */
-zaffa(kind = 'zaffa') { const D = c.D, Y = 1345 + c.S.dz, m = ({ zaffa: [['groom', -35, Y], ['bride', 55, Y + 6], ['miz', -105, Y - 80], ['drum', 130, Y - 76]], ara: [['ara', 40, Y]], star: [['star', 30, Y - 10]], amthal: [['amthal', 40, Y]] }[kind] || [[kind === 'dj' ? 'dj' : 'guest', 40, Y]]).map(([k, x, y], i) => { const a = actor({ img: `z_${k}_0`, z: k, w: 122, h: 157, v: 150, hold: 1, path: [[700 + i * 80, PAVE], [D, PAVE], [D, 330], ...Shift.walk(c.S, D, 330, x, y)] }); a.e.classList.add('dnc'); a.e.firstChild.style.animationDelay = -i * .13 + 's'; return a; }); const q = m[0]; q.loud = 1; /* كاسيتا بيشغّل الكاسيت لما يوصل مكانه */ if (['ara', 'star', 'amthal'].includes(kind)) q.snd = null; else if (kind === 'badria') q.play = () => { q.play = null; q.snd = voice('badria') || null; }; else if (kind === 'dj') q.play = () => { q.play = null; T.snd('chk'); q.snd = voice('dj'); }; else q.snd = voice(kind); St.zaf = m; return m; },
+zaffa(kind = 'zaffa') { const D = c.D, Y = 1345 + c.S.dz, m = ({ zaffa: [['groom', -35, Y], ['bride', 55, Y + 6], ['miz', -105, Y - 80], ['drum', 130, Y - 76]], ara: [['ara', 40, Y]], star: [['star', 30, Y - 10]], amthal: [['amthal', 40, Y]], shaby: [['shaby', 40, Y]], gor: [['gor', 40, Y]], nuba: [['nub', 40, Y + 10], ['nub2', -80, Y - 60], ['nub2', 150, Y - 60]] }[kind] || [[kind === 'dj' ? 'dj' : 'guest', 40, Y]]).map(([k, x, y], i) => { const a = actor({ img: `z_${k}_0`, z: k, w: 122, h: 157, v: 150, hold: 1, path: [[700 + i * 80, PAVE], [D, PAVE], [D, 330], ...Shift.walk(c.S, D, 330, x, y)] }); a.e.classList.add('dnc'); a.e.firstChild.style.animationDelay = -i * .13 + 's'; return a; }); const q = m[0]; q.loud = 1; /* كاسيتا بيشغّل الكاسيت لما يوصل مكانه */ if (['ara', 'star', 'amthal'].includes(kind)) q.snd = null; else if (kind === 'badria') q.play = () => { q.play = null; q.snd = voice('badria') || null; }; else if (kind === 'dj') q.play = () => { q.play = null; T.snd('chk'); q.snd = voice('dj'); }; else q.snd = voice(kind); St.zaf = m; return m; },
   zaffaOut() { (St.zaf || []).forEach((a, i) => { a.hold = 0; a.done = 0; a.seg = 0; a.path = [[a.x, a.y], ...Shift.walk(c.S, a.x, a.y, c.D, 330), [c.D, PAVE], [-c.CX - 100 - i * 40, PAVE]]; a.v = 170; }); St.zaf = null; },
   kick(p, q, y, ok) { [[p, -1], [q, 1]].forEach(([k, s]) => { const a = folk(k, [[c.D + s * 40, y], [c.D + s * 8, 330], [c.D, PAVE], [s * (c.CX + 90), PAVE]], ok ? 95 : 330); a.spin = !ok; }); },
   /* الزائر جوه: بيلف بين الترابيزات وهو بيتكلم، والاختيارات تحت */

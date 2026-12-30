@@ -42,7 +42,7 @@ function arrive(s, seat) {
   const full = 30.5 * FOLK[k].w * (c0.pat || 1), more = vip ? 0 : host ? 2 : s.rnd() < (c0.again ?? .35) ? (s.rnd() < .3 ? 2 : 1) : 0;
   if (vip && c0.vipItem) drinks[0] = c0.vipItem;
   const sh = drinks[0] === 'shisha';
-  seat.c = { id: s.id++, who: k, mates, wife: !!(P && P.includes('w')), items: drinks, item: drinks[0], star: sh ? false : vip ? !!c0.vipStar : s.rnd() < (c0.star || 0), st: 'walk', p: full, full, vip: !!vip, wait: 0, t: 3, more, had: 0, bill: 0, tip: 0, flip: k === 'dither' && s.rnd() < .7 }; s.came++; say(s, 'in', { c: seat.c, seat });
+  seat.c = { id: s.id++, who: k, mates, wife: !!(P && P.includes('w')), items: drinks, item: drinks[0], star: sh && !c0.mz ? false : vip ? !!c0.vipStar : s.rnd() < (c0.star || 0), st: 'walk', p: full, full, vip: !!vip, wait: 0, t: 3, more, had: 0, bill: 0, tip: 0, flip: k === 'dither' && s.rnd() < .7 }; s.came++; say(s, 'in', { c: seat.c, seat });
 }
 function served(s, c, q) {
   c.st = 'drink'; c.t = c.items.includes('shisha') ? 6 : 3.6; c.had += c.items.length; c.all = (c.all || []).concat(c.items); const r = c.p / c.full, P = c.items.reduce((q, k) => q + MENU[k].p, 0); s.served += c.items.length; s.sold = s.sold || {}; s.fed = s.fed || {}; c.items.forEach(k => { s.sold[k] = (s.sold[k] || 0) + 1; }); [c.who, ...c.mates].forEach(k => { s.fed[k] = (s.fed[k] || 0) + 1; }); s.combo++; s.best = Math.max(s.best, s.combo); s.joy += .25 + .75 * Math.min(1, r * 1.45); s.joyN++; if (c.vip) s.vipWait = c.wait;
@@ -60,7 +60,7 @@ function second(s, dt) {
 }
 const order = (s, c) => { c.st = 'ok'; c.p = Math.min(c.full, c.p + c.full * .22); s.q.push({ id: c.id, item: c.item, items: c.items.slice(), star: c.star }); say(s, 'took', { c }); };
 const Shift = {
-  MENU, FOLK, MAXT, CHAIR, FRONT, places, walk, gate, blocked, make, cap, stand, arrange, side,
+  served, MENU, FOLK, MAXT, CHAIR, FRONT, places, walk, gate, blocked, make, cap, stand, arrange, side,
   tap(s, seat) { // دوسة على ترابيزة. بترجع 'pay' لو الزبون عايز يحاسب
     const c = seat.c; if (!c || c.st === 'drink' || c.st === 'walk') return; if (c.st === 'pay') return 'pay'; const has = j => s.jobs.concat(s.job || []).some(x => x.k === j && x.id === c.id) || (j === 'take' && s.w2 && s.w2.st === 'take' && s.w2.id === c.id);
     if (c.st === 'want') { c.tk = 1; if (!has('take')) s.jobs.push({ k: 'take', id: c.id }); return; }
@@ -86,7 +86,7 @@ const Shift = {
     if (!s.ev && s.evs.length && s.t >= s.evs[0].at && !closing) { s.ev = { ...s.evs.shift() }; s.ev.left = { ball: 5.5, cat: 6 }[s.ev.k] || 99; say(s, 'event', { e: s.ev }); }
     if (s.ev && s.ev.left < 90) { s.ev.left -= dt; if (s.ev.left <= 0) { const k = s.ev.k; say(s, 'miss', { e: k }); Shift.event(s, k, false); } }
     const dark = s.ev && s.ev.k === 'dark' ? (s.up.lantern || s.cfg.torch ? 1.05 : 1.7) : s.slowT > 0 || (s.ev && s.ev.k === 'emg' && s.ev.v !== 'rain') ? 1.45 : 1;
-    for (const x of s.seats) { const c = x.c; if (!c) continue; if (c.st === 'walk') { c.t -= dt; if (c.t <= 0) { c.tk = 0, c.st = 'want'; say(s, 'sat', { c }); } continue; } if (c.st === 'drink') { c.t -= dt; if (c.t <= 0) { if (c.more && s.t < s.dur - 4) { c.more--; c.items = one(s, s.cfg.menu, c.items.length); c.item = c.items[0]; c.star = false; c.tk = 0, c.st = 'want'; c.p = c.full; c.wait = 0; say(s, 'again', { c }); } else c.st = 'pay'; } continue; } if (c.st === 'pay') continue; c.wait += dt; c.p -= dt * dark;
+    for (const x of s.seats) { const c = x.c; if (!c) continue; if (c.st === 'walk') { c.t -= dt; if (c.t <= 0) { c.tk = 0, c.st = 'want'; say(s, 'sat', { c }); } continue; } if (c.st === 'drink') { c.t -= dt; if (c.t <= 0) { if (c.more && s.t < s.dur - 4) { c.more--; c.items = one(s, s.cfg.menu, c.items.length); c.item = c.items[0]; c.star = !!s.cfg.mz; c.tk = 0, c.st = 'want'; c.p = c.full; c.wait = 0; say(s, 'again', { c }); } else c.st = 'pay'; } continue; } if (c.st === 'pay') continue; c.wait += dt; c.p -= dt * dark;
       if (c.flip && c.st === 'ok' && c.wait > 4) { const i = s.q.findIndex(o => o.id === c.id); if (i >= 0) { const m = s.cfg.menu.filter(k => k !== c.item); c.item = c.items[0] = pick(s, m.length ? m : [c.item]); s.q[i].item = c.item; s.q[i].items = c.items.slice(); say(s, 'flip', { c }); } c.flip = false; }
       if (c.p <= 0) { const id = c.id, not = o => o.id !== id; s.q = s.q.filter(not); s.fire = s.fire.filter(not); s.bar = s.bar.filter(not); s.tray = s.tray.filter(not); if (s.w2 && s.w2.o && s.w2.o.id === id) s.w2.o = null; s.jobs = s.jobs.filter(j => Math.abs(j.id) !== id); if (s.job && Math.abs(s.job.id) === id) s.job = null; s.combo = 0; if (c.had) { c.st = 'pay'; c.tip = 0; say(s, 'sulk', { c }); continue; } say(s, 'gone', { c, seat: x }); s.lost++; s.joyN++; if (c.vip) s.vipWait = 999; x.c = null; } }
     while (s.fire.length < slots(s) && s.q.length) { const o = s.q.shift(); const t = Math.max(...o.items.map(k => MENU[k].t)) * (1 + .2 * (o.items.length - 1)) * (1 - .13 * s.up.grind) * (o.items.includes('shisha') ? s.cfg.shz || 1 : 1); s.fire.push({ ...o, l: t, T: t }); }
