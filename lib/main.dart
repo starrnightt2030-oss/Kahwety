@@ -47,6 +47,7 @@ class _StartPageState extends State<StartPage> {
   String _text = 'بنفتح القهوة..';
   String? _button;
   VoidCallback? _action;
+  bool _skip = false;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _StartPageState extends State<StartPage> {
     setState(() {
       _text = 'بنفتح القهوة..';
       _button = null;
+      _skip = false;
       _progress = null;
     });
     try {
@@ -72,17 +74,27 @@ class _StartPageState extends State<StartPage> {
           _text = 'تحديث جديد بينزل.. ${(p * 100).round()}%';
         });
       });
-      if (!mounted) return;
-      await Navigator.of(context).pushReplacement(PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => GamePage(updater: _updater, state: state),
-        transitionDuration: Duration.zero,
-      ));
+      await _open(state);
     } on NeedsNewApp {
       _ask('فيه نسخة جديدة من التطبيق نفسه. نزّلها وتقدّمك هيفضل زي ما هو.', 'نزّل النسخة الجديدة',
           () => launchUrl(Uri.parse(apkUrl), mode: LaunchMode.externalApplication));
     } catch (_) {
-      _ask('التحديث ماكملش. اتأكد من النت وجرّب تاني.', 'جرّب تاني', _run);
+      if (!_prepared) {
+        _ask('حصلت مشكلة وإحنا بنفتح القهوة. جرّب تاني.', 'جرّب تاني', _run);
+        return;
+      }
+      _ask('النت وقف والتحديث لسه بيكمل. العب دلوقتي، والتحديث هيكمّل من مكان ما وقف.', 'العب دلوقتي',
+          () => _open(UpdateState.unreachable));
+      setState(() => _skip = true);
     }
+  }
+
+  Future<void> _open(UpdateState state) async {
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(PageRouteBuilder<void>(
+      pageBuilder: (_, __, ___) => GamePage(updater: _updater, state: state),
+      transitionDuration: Duration.zero,
+    ));
   }
 
   void _ask(String text, String button, VoidCallback action) {
@@ -120,6 +132,11 @@ class _StartPageState extends State<StartPage> {
                       backgroundColor: const Color(0xFFD1452F), minimumSize: const Size(220, 56)),
                   onPressed: _action,
                   child: Text(_button!, style: const TextStyle(fontSize: 18)),
+                ),
+              if (_skip)
+                TextButton(
+                  onPressed: _run,
+                  child: const Text('كمّل التحديث', style: TextStyle(color: _gold, fontSize: 17)),
                 ),
             ]),
           ),

@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// رقم التطبيق نفسه. بيزيد لما كود فلاتر يتغير، وساعتها لازم APK جديد.
-const kShell = 4;
+const kShell = 5;
 const _repo = 'starrnightt2030-oss/Kahwety';
 
 /// نفس ملف التحديث من 3 أماكن، عشان لو شبكة قافلة واحد فيهم الباقي يشتغل.
@@ -25,6 +26,7 @@ class _Manifest {
       : build = raw['build'] as int,
         minShell = raw['minShell'] as int,
         base = raw['base'] as String,
+        pack = raw['pack'] as String?,
         files = (raw['files'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as List).cast<Object>()));
 
   factory _Manifest.parse(String s) => _Manifest(jsonDecode(s) as Map<String, dynamic>);
@@ -32,6 +34,9 @@ class _Manifest {
   final Map<String, dynamic> raw;
   final int build, minShell;
   final String base;
+
+  /// رابط اللعبة كلها في ملف واحد، للتحديثات الكبيرة.
+  final String? pack;
   final Map<String, List<Object>> files;
 }
 
@@ -114,6 +119,13 @@ class Updater {
     // كله ينزل ويتراجع الأول على جنب، وبعدها يتنقل مرة واحدة، فمفيش نسخة ناقصة.
     // ولو النت قطع، اللي نزل بيفضل والمرة الجاية بنكمّل عليه.
     final fresh = Directory('${_dir.path}.new');
+    // تحديث كبير: ملف واحد بدل مئات الملفات. ولو ماكملش بنرجع للملفات واحد واحد.
+    final pack = next.pack;
+    if (pack != null && changed.length > 25) {
+      try {
+        await _unpack(pack, {for (final e in changed) e.key: e.value.first}, fresh, progress);
+      } catch (_) {}
+    }
     for (var i = 0; i < changed.length; i += 6) {
       await Future.wait(changed.skip(i).take(6).map((e) async {
         final want = e.value.first, to = File('${fresh.path}/${e.key}');
@@ -134,6 +146,25 @@ class Updater {
     return UpdateState.updated;
   }
 
+  /// الملف الواحد: طول الفهرس (4 بايت)، وبعده الفهرس JSON، وبعده الملفات ورا بعض.
+  Future<void> _unpack(String url, Map<String, Object> want, Directory to, void Function(double) progress) async {
+    final data = await _get(url, const Duration(minutes: 6), onData: (got, all) {
+      if (all > 0) progress((got / all).clamp(0, 1).toDouble());
+    });
+    final bytes = Uint8List.fromList(data);
+    final n = ByteData.sublistView(bytes, 0, 4).getUint32(0);
+    final list = jsonDecode(utf8.decode(Uint8List.sublistView(bytes, 4, 4 + n))) as List<dynamic>;
+    var at = 4 + n;
+    for (final e in list) {
+      final name = (e as List<dynamic>)[0] as String, size = e[1] as int;
+      final part = Uint8List.sublistView(bytes, at, at + size);
+      at += size;
+      if (want.containsKey(name) && sha256.convert(part).toString() == want[name]) {
+        await _write(File('${to.path}/$name'), part);
+      }
+    }
+  }
+
   /// بيجرّب المكانين 3 مرات، وبيبدأ المرة الجاية باللي رد آخر مرة.
   Future<List<int>> _file(List<String> hosts, String name, Object want) async {
     final path = name.split('/').map(Uri.encodeComponent).join('/');
@@ -146,6 +177,7 @@ class Updater {
         last = const FormatException('file does not match');
       } catch (e) {
         last = e;
+        await Future<void>.delayed(Duration(milliseconds: 400 * (k + 1)));
       }
       if (hosts.first == host) hosts.add(hosts.removeAt(0));
     }
@@ -165,20 +197,27 @@ class Updater {
     await f.writeAsBytes(data, flush: true);
   }
 
-  Future<List<int>> _get(String url, Duration limit) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 7);
-    try {
-      return await () async {
-        final req = await client.getUrl(Uri.parse(url));
+  final HttpClient _client = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 12)
+    ..maxConnectionsPerHost = 6;
+
+  Future<List<int>> _get(String url, Duration limit, {void Function(int got, int all)? onData}) async {
+    return () async {
+        final req = await _client.getUrl(Uri.parse(url));
         req.headers.set(HttpHeaders.userAgentHeader, 'kahwety');
         if (url.contains('api.github.com')) req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github.raw+json');
         final res = await req.close();
-        if (res.statusCode != 200) throw HttpException('${res.statusCode}');
-        return res.fold<List<int>>(<int>[], (a, b) => a..addAll(b));
+        if (res.statusCode != 200) {
+          await res.drain<void>();
+          throw HttpException('${res.statusCode}');
+        }
+        final out = BytesBuilder(copy: false);
+        await for (final b in res.timeout(const Duration(seconds: 30))) {
+          out.add(b);
+          onData?.call(out.length, res.contentLength);
+        }
+        return out.takeBytes();
       }()
-          .timeout(limit);
-    } finally {
-      client.close(force: true);
-    }
+        .timeout(limit);
   }
 }
