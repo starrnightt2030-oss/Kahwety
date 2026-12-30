@@ -47,6 +47,7 @@ class Updater {
 
   Future<void> prepare() async {
     _dir = Directory('${(await getApplicationSupportDirectory()).path}/game');
+    await _extra();
     final bundled = await rootBundle.loadString('assets/game/manifest.json');
     final mine = _read();
     if (mine != null && mine.build >= _Manifest.parse(bundled).build) return;
@@ -56,6 +57,18 @@ class Updater {
       await _write(File('${_dir.path}/$name'), data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     }
     await _write(_installed, utf8.encode(bundled));
+  }
+
+  /// نسخة خاصة ممكن يكون جواها ملف أصوات صاحبها. النسخة العامة مافيهاش الملف ده.
+  Future<void> _extra() async {
+    final to = File('${_dir.path}/mykit.js');
+    try {
+      final data = await rootBundle.load('assets/game/mykit.js');
+      if (to.existsSync() && to.lengthSync() == data.lengthInBytes) return;
+      await _write(to, data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    } catch (_) {
+      // مفيش ملف خاص، وده الطبيعي.
+    }
   }
 
   int get build => _read()?.build ?? 0;
