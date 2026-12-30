@@ -53,5 +53,10 @@ export const K = {
   seha: { sk: B, fem: 1, hij: '#2f8f8a', hij2: '#d8f0ea', gl: '#2a3a4a', fit: 'suit', top: '#fbfaf5', tie: '#8fd0c4', pants: '#3a5a6a', shoe: '#ffffff', bw: .28 },
   kahr: { sk: A, hat: 'cap', hatc: '#f0b41e', hair: 'sides', hc: '#2a1512', must: 'thin', mc: '#2a1512', fit: 'vest', vest: '#f08a1e', top: '#3f6a94', pants: '#2f3a5c', bw: .3 },
   dabet: { sk: A, jw: 1.08, hat: 'cap', hatc: '#1f2a44', hair: 'sides', hc: '#1a1210', must: 'thick', mc: '#1a1210', gl: 'dark', fit: 'suit', top: '#24365c', tie: '#11151f', pants: '#1c2742', shoe: '#11110f', bw: .32, h: 1.05 },
+  awad: { sk: B, fw: 1.05, jw: 1.1, ns: 1.2, old: 1, hat: 'wool', hatc: '#f3ead6', gl: '#8a5a2a', beard: '#e8e2da', fit: 'gala', top: '#7a5236', trim: '#f3d9a0', bw: .34 },
+  nub: { sk: '#7d4a2e', hat: 'imma', hatc: '#ffffff', must: 'thin', mc: '#1a1210', fit: 'gala', top: '#fdfbf4', trim: '#2f9c96', bw: .29, h: 1.04 },
+  nub2: { sk: '#8a5434', hat: 'imma', hatc: '#ffffff', stub: 1, fit: 'gala', top: '#fdfbf4', trim: '#e0562e', bw: .28, h: 1.02 },
+  shaby: { sk: A, hair: 'slick', hc: '#1a1210', gl: 'dark', must: 'thin', mc: '#1a1210', fit: 'suit', top: '#8f2c9c', tie: '#f3bf4a', pants: '#2a1a3a', shoe: '#ffffff', bw: .31, rose: 1 },
+  gor: { sk: A, hair: 'short', hc: '#3a322e', fit: 'tee', top: '#3b3531', pants: '#3b3531', shoe: '#2a2522', bw: .37, h: 1.08 },
   bol: { sk: A, hat: 'cap', hatc: '#f2b22c', hair: 'low', hc: '#2a1512', fit: 'tee', top: '#e0562e', stripe: '#ffe36a', short: 1, pants: '#33415a', shoe: '#ffffff', bw: .27 }
 };

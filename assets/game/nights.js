@@ -34,7 +34,7 @@ const NIGHTS = [
 ];
 // بيجهّز إعدادات الليلة بعد اختيار اللاعب
 /* زيكا بيوصّل لوحده في اللعب العادي، فالزحمة بتزيد والأهداف بتعلى. easy = توصيل بإيدك */
-const goalText = (i, c) => c.goal.k === 'money' || c.goal.k === 'serve' ? NIGHTS[i].goal.replace(/\d+( طلبات)?/, (_, q) => c.goal.n + (q ? c.goal.n > 10 ? ' طلب' : q : '')) : NIGHTS[i].goal;
+const goalText = (i, c) => c.mz ? `ليلة رايقة: اعمل ${c.goal.n} مشاريب مظبوطين قدام الزبون` : c.goal.k === 'money' || c.goal.k === 'serve' ? NIGHTS[i].goal.replace(/\d+( طلبات)?/, (_, q) => c.goal.n + (q ? c.goal.n > 10 ? ' طلب' : q : '')) : NIGHTS[i].goal;
 /* الزحمة: 0 يوم رايق، 1 يوم عادي، 2 زحمة لسبب. الترابيزات بتزيد كل 3 ليالي، والزيادة عن كده بالشرا */
 const CROWD = [0, 0, 2, 0, 1, 2, 0, 1, 1, 1, 0, 2, 0, 1, 0, 0, 1, 2, 1, 0, 1, 2, 1, 2], WHY = { 2: 'ماتش', 5: 'فرح', 11: 'ليلة كبيرة', 17: 'سباق', 21: 'فرح', 23: 'ليلة كبيرة' };
 const crowdOf = i => NIGHTS[i].cfg.cr ?? CROWD[i] ?? 1, whyOf = i => NIGHTS[i].cfg.why || WHY[i] || '', tablesOf = i => Math.min(6, 3 + Math.floor((i % 12) / 3));
@@ -43,6 +43,6 @@ function nightCfg(i, j, easy) {
   const n = NIGHTS[i], e = n.eff[j] || {}, c = JSON.parse(JSON.stringify(n.cfg)), cr = crowdOf(i), lv = Math.min(1, i / 60); c.cr = cr; c.why = whyOf(i); c.n = tablesOf(i); c.seats = e.seats ? Math.sign(e.seats) : 0;
   c.gap = [5.4, 4.2, 3][cr] * (1 - .14 * lv) * (i ? 1 : 1.1); c.pat = (c.pat || 1) * (i < 3 ? 1.05 : 1 - .1 * lv) * (easy ? 1.2 : 1); c.pals = [.5, .6, .72][cr]; c.rush = cr ? 1 : 0; if (i && !c.menu.includes('shisha')) c.menu.push('shisha'); if (cr > 1) c.fire = Math.max(1, c.fire || 0);
   const F = [2, 2.25, 2.45][cr], people = Math.min(Math.min(c.dur / (c.gap * 1.12) + 1, c.n * c.dur / 17) * F, c.dur * .6) * (.47 + .15 * lv + (i % 12 > 8 ? .04 : 0)) * (i ? 1 : .8), P = Shift && Shift.MENU ? c.menu.reduce((s, k) => s + Shift.MENU[k].p, 0) / c.menu.length : 17; if (c.goal.k === 'serve') c.goal.n = Math.max(8, Math.round(people)); if (c.goal.k === 'money') c.goal.n = Math.max(120, Math.round(people * P * 1.28 / 10) * 10);
-  c.gap *= e.gap || 1; c.pat *= e.pat || 1; c.tip = (c.tip || 1) * (e.tip || 1); c.dur += e.dur || 0; c.speed = e.speed || 0; c.tipY = e.tipY || 1; c.torch = e.torch || 0; c.fire = (c.fire || 0) + (e.fire || 0); if (e.less) c.goal.n = Math.round(c.goal.n * .87); c.cost = e.cost || 0; c.bonus = e.bonus || 0; c.rep = e.rep || 0; return c;
+  c.gap *= e.gap || 1; c.pat *= e.pat || 1; c.tip = (c.tip || 1) * (e.tip || 1); c.dur += e.dur || 0; c.speed = e.speed || 0; c.tipY = e.tipY || 1; c.torch = e.torch || 0; c.fire = (c.fire || 0) + (e.fire || 0); if (e.less) c.goal.n = Math.round(c.goal.n * .87); c.cost = e.cost || 0; c.bonus = e.bonus || 0; c.rep = e.rep || 0; if (typeof window !== 'undefined' && window.__t && window.__t.cfg.mz === i && i > 3) { c.mz = 1; c.goal = { k: 'perfect', n: Math.min(7, 4 + Math.floor(i / 60)) }; c.gap *= 1.55; c.pat *= 1.4; c.star = 1; c.dur += 14; c.pals = .25; c.rush = 0; c.combo = Math.max(5, c.combo - 5); c.tip *= 1.5; } return c;
 }
 if (typeof module !== 'undefined') module.exports = { GOVS, NIGHTS, NAMES, nightCfg, goalText, crowdOf, whyOf, tablesOf };
