@@ -11,7 +11,7 @@ const go = a => a && a.paused && a.play().catch(() => {}), fade = (a, v) => { co
 const pool = {}; function fx(n, v = 1) { if (!cfg.snd || T.paused) return; const p = pool[n] = pool[n] || { i: 0, l: [0, 1, 2].map(() => new Audio(`a/s_${n}.mp3`)) }; const a = p.l[p.i++ % 3]; a.volume = Math.min(1, v * cfg.vol.fx); try { a.currentTime = 0; } catch (e) {} a.play().catch(() => {}); }
 const MAP = { tile: ['glass', .5], chk: ['clink', .4], bas: ['coin', .7], win: ['win', .7], dice: ['dice', .7], card: ['card', .6] };
 /* كلام الشخصيات: عدد الجُمل اللي اتسجلت من أول قايمة كل شخصية في lines.js */
-const HAS = {boss: 36, coal: 24, n3: 23, regular: 18, miser: 16, dither: 16, dj: 15, seller: 14, guest: 11, n5: 11, n6: 11, hurry: 10, groom: 10, n1: 10, n4: 9, n2: 7, hawi: 7, beg: 5, bride: 4, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 122, veg: 4};
+const HAS = {boss: 36, coal: 24, n3: 39, regular: 18, miser: 16, dither: 22, dj: 15, seller: 18, guest: 11, n5: 11, n6: 11, hurry: 10, groom: 10, n1: 14, n4: 9, n2: 7, hawi: 7, beg: 5, bride: 4, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 122, veg: 4, hay: 10, seha: 10, kahr: 11, dabet: 15, x8: 7, samir: 4, x5: 4, x6: 4};
 const idx = (k, t) => { k = VO.SAME[k] || k; const i = (LINES[k] || []).indexOf(t); return i >= 0 && i < (HAS[k] || 0) ? `a/l_${k}_${String(i + 1).padStart(3, '0')}.mp3` : ''; };
 function say(k, t, force) { const f = idx(k, t); if (!f || !cfg.snd || T.paused) return false; if (voice && !voice.paused && !force) return false; hush(); voice = new Audio(f); voice.volume = Math.min(1, cfg.vol.voc); voice.play().catch(() => {}); return true; }
 const hush = () => { if (voice) { voice.pause(); voice = null; } };
