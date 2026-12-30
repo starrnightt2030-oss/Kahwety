@@ -19,7 +19,7 @@ lose:الحلو|مايكملش
 bye:مصير الحي|يتلاقى`;
 const ALL = [], G = {}; L.split('\n').forEach(r => { const [g, l] = r.split(/:(.*)/s); G[g] = l.split(';').map(x => { const [a, b] = x.split('|'); ALL.push({ n: ALL.length + 1, g, a, b, t: a + (a.length + b.length > 23 ? '، ' : ' ') + b }); return ALL.length; }); });
 /* أرقام الأمثال اللي اتسجلت: الملف a/s_am01.mp3 */
-const HAS = new Set([]); let au = null; const last = [];
+const HAS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]); let au = null; const last = [];
 const A = {
   ALL, G,
   pick(g) { const l = G[g].filter(n => !last.includes(n)), n = (l.length ? l : G[g])[Math.floor(Math.random() * (l.length || G[g].length))]; last.push(n); if (last.length > 12) last.shift(); return ALL[n - 1]; },
