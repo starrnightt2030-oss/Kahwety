@@ -7,6 +7,7 @@ const out = {}, add = (k, t) => { if (!t) return; k = VO.SAME[k] || k; const l =
 for (const k in VO.CUST) for (const g in VO.CUST[k]) VO.CUST[k][g].forEach(t => add(k, t));
 for (const k in VO.STAFF) for (const g in VO.STAFF[k]) if (g !== 'order2') [].concat(typeof VO.STAFF[k][g] === 'object' && !Array.isArray(VO.STAFF[k][g]) ? Object.values(VO.STAFF[k][g]) : VO.STAFF[k][g]).forEach(t => add(k, t));
 for (const k in VO.SELL) Object.values(VO.SELL[k]).forEach(t => add(k, t));
+for (const k in VO.LAW) Object.values(VO.LAW[k]).forEach(t => add(k, t));
 Object.values(VO.STAFF.waiter.order2).flat().forEach(t => add('waiter', t));
 NIGHTS.forEach((n, i) => n.l.forEach(([k, t], j) => { if (!REC.includes(String(i + 1).padStart(2, '0') + '-' + (j + 1))) add(k, t); }));
 Q.night.forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.visit).forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.shop).forEach(t => add('waiter', t));

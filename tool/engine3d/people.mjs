@@ -49,5 +49,9 @@ export const K = {
   samir: { sk: A, hair: 'fade', hc: '#241410', must: 'thin', mc: '#241410', fit: 'vest', vest: '#1f7a66', top: '#fff3dc', pants: '#3a2c28', bw: .3 },
   dahab: { sk: G, hat: 'wool', hatc: '#2f3a5c', stub: 1, hair: 'low', hc: '#2a1512', fit: 'shirt', top: '#8a3a2c', trim: '#f3bf4a', pants: '#3a3a48', bw: .32 },
   awatef: { sk: B, fem: 1, hij: '#2f6f9c', hij2: '#ffe9b0', gl: '#2a1a26', fit: 'suit', top: '#a8436a', tie: '#fff1d6', pants: '#2f2a3c', bw: .28 },
+  hay: { sk: B, fw: 1.05, jw: 1.1, ns: 1.2, hair: 'sides', hc: '#3a2a22', gl: '#4a2e1c', must: 'thick', mc: '#2a1a14', fit: 'shirt', top: '#a9c8dc', trim: '#ffffff', pants: '#5b4a3a', bw: .33 },
+  seha: { sk: B, fem: 1, hij: '#2f8f8a', hij2: '#d8f0ea', gl: '#2a3a4a', fit: 'suit', top: '#fbfaf5', tie: '#8fd0c4', pants: '#3a5a6a', shoe: '#ffffff', bw: .28 },
+  kahr: { sk: A, hat: 'cap', hatc: '#f0b41e', hair: 'sides', hc: '#2a1512', must: 'thin', mc: '#2a1512', fit: 'vest', vest: '#f08a1e', top: '#3f6a94', pants: '#2f3a5c', bw: .3 },
+  dabet: { sk: A, jw: 1.08, hat: 'cap', hatc: '#1f2a44', hair: 'sides', hc: '#1a1210', must: 'thick', mc: '#1a1210', gl: 'dark', fit: 'suit', top: '#24365c', tie: '#11151f', pants: '#1c2742', shoe: '#11110f', bw: .32, h: 1.05 },
   bol: { sk: A, hat: 'cap', hatc: '#f2b22c', hair: 'low', hc: '#2a1512', fit: 'tee', top: '#e0562e', stripe: '#ffe36a', short: 1, pants: '#33415a', shoe: '#ffffff', bw: .27 }
 };
