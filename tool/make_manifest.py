@@ -15,5 +15,7 @@ for f in sorted(root.rglob('*')):
         files[f.relative_to(root).as_posix()] = [hashlib.sha256(data).hexdigest(), len(data)]
 min_shell = int((pathlib.Path(__file__).parent / 'min_shell.txt').read_text())
 out = {'build': build, 'minShell': min_shell, 'base': sys.argv[3] if len(sys.argv) > 3 else '', 'files': files}
+if len(sys.argv) > 4:
+    out['pack'] = sys.argv[4]
 (root / 'manifest.json').write_text(json.dumps(out, separators=(',', ':')))
 print(len(files), 'files, build', build)

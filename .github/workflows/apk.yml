@@ -26,6 +26,13 @@ jobs:
           python3 tool/make_manifest.py assets/game ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with: { name: game, path: assets/game, retention-days: 3 }
+      - name: The whole game in one file, for big updates
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 tool/make_pack.py assets/game game-${{ github.run_number }}.pack
+          gh release view pack >/dev/null 2>&1 || gh release create pack --target "$GITHUB_SHA" --prerelease --title "ملفات التحديث" --notes "التطبيق بينزّل منها لوحده."
+          gh release upload pack game-${{ github.run_number }}.pack --clobber
+          for a in $(gh release view pack --json assets -q '.assets|sort_by(.createdAt)|.[:-3][].name'); do gh release delete-asset pack "$a" --yes || true; done
       - name: Publish only what changed
         run: |
           git config user.name 'github-actions[bot]'
@@ -34,7 +41,7 @@ jobs:
           rsync -a --delete --exclude .git --exclude manifest.json assets/game/ /tmp/live/
           cd /tmp/live && git add -A && git commit -qm "build ${{ github.run_number }}" --allow-empty && git push origin HEAD:refs/heads/live
           BASE="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/"
-          python3 "$GITHUB_WORKSPACE/tool/make_manifest.py" /tmp/live ${{ github.run_number }} "$BASE"
+          python3 "$GITHUB_WORKSPACE/tool/make_manifest.py" /tmp/live ${{ github.run_number }} "$BASE" "https://github.com/${{ github.repository }}/releases/download/pack/game-${{ github.run_number }}.pack"
           python3 - <<'PY'
           import json
           p = '/tmp/live/manifest.json'
