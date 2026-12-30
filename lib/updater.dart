@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// رقم التطبيق نفسه. بيزيد لما كود فلاتر يتغير، وساعتها لازم APK جديد.
-const kShell = 3;
+const kShell = 4;
 const _repo = 'starrnightt2030-oss/Kahwety';
 
 /// نفس ملف التحديث من 3 أماكن، عشان لو شبكة قافلة واحد فيهم الباقي يشتغل.

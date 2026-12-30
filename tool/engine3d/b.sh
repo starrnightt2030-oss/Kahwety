@@ -1,0 +1,1 @@
+NODE_PATH=/home/claude/e3/node_modules /opt/npm-tools/node_modules/esbuild/bin/esbuild $1.js --bundle --minify --format=iife --alias:three=/home/claude/mrdoob/three.js/build/three.module.js --alias:three/addons=/home/claude/mrdoob/three.js/examples/jsm --outfile=${2:-/home/claude/e3/out/$1.js}
