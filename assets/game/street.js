@@ -47,7 +47,7 @@ function place(a, dt = .016) { // الرسم في المحرك، وهنا الك
 /* طريق الزبون: من الرصيف للباب، وبعدين في الممر جنب ترابيزته */
 const road = (x, i = 2) => { const D = c.D, [gx, gy] = Shift.gate(x, i), [dx, dy] = Shift.CHAIR[i]; return [[D, PAVE], [D, 330], ...Shift.walk(c.S, D, 330, gx, gy), [x.x + dx * .97, x.y + dy * .97]]; };
 const along = (p, q) => { const d = p.slice(1).map((b, i) => Math.hypot(b[0] - p[i][0], b[1] - p[i][1])); let l = d.reduce((a, b) => a + b, 0) * q; for (let i = 0; i < d.length; i++) { if (l <= d[i]) { const f = d[i] ? l / d[i] : 0; return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f]; } l -= d[i]; } return p[p.length - 1]; };
-const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam', 'hay', 'seha', 'kahr', 'dabet', 'x8']);
+const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam', 'hay', 'seha', 'kahr', 'dabet', 'x8', 'x5', 'x6', 'samir', 'coal']);
 const folk = (who, path, v) => actor({ img: 'k_' + who, who, walk: 1, w: 104, h: 147, path, v }), DNK = { c_roba: 1, c_karo: 1, c_veg: 1, c_lift: 1 };
 const St = {
   WHO, REAL, road,
