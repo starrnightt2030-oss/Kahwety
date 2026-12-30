@@ -154,6 +154,14 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   ];
   static bool _allowed(String host) => _stations.any((s) => host == s || host.endsWith('.$s'));
 
+  /// روابط التواصل بتفتح في واتساب أو فيسبوك، والدومينات دي بس هي المسموحة.
+  void _openOut(String url) {
+    final u = Uri.tryParse(url);
+    if (u == null || u.scheme != 'https') return;
+    const ok = ['wa.me', 'facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com'];
+    if (ok.contains(u.host)) launchUrl(u, mode: LaunchMode.externalApplication);
+  }
+
   void _radioMessage(String message) {
     if (message == 'stop') return _closeRadio();
     final data = jsonDecode(message) as Map<String, dynamic>;
@@ -216,10 +224,10 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       ))
       ..addJavaScriptChannel('Kahwety', onMessageReceived: (m) => _alerts.schedule(m.message))
       ..addJavaScriptChannel('KahwetyUpdate', onMessageReceived: (m) => m.message == 'go' ? _restart() : _check(asked: true))
+      ..addJavaScriptChannel('KahwetyOpen', onMessageReceived: (m) => _openOut(m.message))
       ..addJavaScriptChannel('KahwetyRadio2', onMessageReceived: (m) => _radioMessage(m.message));
     final platform = _web.platform;
     if (platform is AndroidWebViewController) {
-      if (const bool.fromEnvironment('PROBE')) AndroidWebViewController.enableDebugging(true);
       platform.setMediaPlaybackRequiresUserGesture(false);
       platform.setTextZoom(100);
       platform.setOnShowFileSelector(_pickSongs);
