@@ -57,6 +57,6 @@ export const K = {
   nub: { sk: '#7d4a2e', hat: 'imma', hatc: '#ffffff', must: 'thin', mc: '#1a1210', fit: 'gala', top: '#fdfbf4', trim: '#2f9c96', bw: .29, h: 1.04 },
   nub2: { sk: '#8a5434', hat: 'imma', hatc: '#ffffff', stub: 1, fit: 'gala', top: '#fdfbf4', trim: '#e0562e', bw: .28, h: 1.02 },
   shaby: { sk: A, hair: 'slick', hc: '#1a1210', gl: 'dark', must: 'thin', mc: '#1a1210', fit: 'suit', top: '#8f2c9c', tie: '#f3bf4a', pants: '#2a1a3a', shoe: '#ffffff', bw: .31, rose: 1 },
-  gor: { sk: A, hair: 'short', hc: '#3a322e', fit: 'tee', top: '#3b3531', pants: '#3b3531', shoe: '#2a2522', bw: .37, h: 1.08 },
+  gor: { sk: '#26221f', hair: 'low', hc: '#0d0b0b', fit: 'tee', top: '#141212', pants: '#141212', shoe: '#1c1918', bw: .36, h: 1.36 },
   bol: { sk: A, hat: 'cap', hatc: '#f2b22c', hair: 'low', hc: '#2a1512', fit: 'tee', top: '#e0562e', stripe: '#ffe36a', short: 1, pants: '#33415a', shoe: '#ffffff', bw: .27 }
 };
