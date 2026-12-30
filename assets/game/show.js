@@ -12,7 +12,7 @@ const TWIST = [
   ['star', 'ليلة الصبّ المظبوط', 'طلبات بنجمة أكتر، وبقشيشها حلو', c => { c.star = Math.min(.6, (c.star || 0) + .3); c.tip = (c.tip || 1) * 1.2; }],
   ['calm', 'ليلة رايقة', 'الناس صبورة، بس البقشيش أقل', c => { c.pat = (c.pat || 1) * 1.25; c.tip = (c.tip || 1) * .8; }]
 ];
-const day = () => Math.floor(Date.now() / 864e5), twists = n => { if (n < 9) return []; const a = (n * 7 + day() * 3) % TWIST.length, o = [TWIST[a]]; if (n >= 16) { const b = TWIST[(a + 1 + n % 4) % TWIST.length]; if (b !== TWIST[a]) o.push(b); } return o; };
+const day = () => Math.floor(Date.now() / 864e5), twists = n => { if (n < 9) return []; const dy = dayOf(n), TW = TWIST.filter(t => dy === 'calm' ? !['rush', 'short'].includes(t[0]) : dy === 'busy' ? t[0] !== 'calm' : 1), a = (n * 7 + day() * 3) % TW.length, o = [TW[a]]; if (n >= 16) { const b = TW[(a + 1 + n % 4) % TW.length]; if (b !== TWIST[a]) o.push(b); } return o; };
 const news = n => (NEWS[n] && !cfg.stars[n] ? `<div class="nws"><img src="a/${NEWS[n][0]}.png" alt=""><p><b>جديد الليلة</b>${NEWS[n][1]}</p></div>` : '') + twists(n).map(t => `<div class="nws tw"><img src="a/ic_star.png" alt=""><p><b>${t[1]}</b>${t[2]}</p></div>`).join('');
 const twist = (n, c) => twists(n).forEach(t => t[3](c));
 
