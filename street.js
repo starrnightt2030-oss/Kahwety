@@ -90,5 +90,4 @@ zaffa(kind = 'zaffa') { const D = c.D, Y = 1345 + c.S.dz, m = ({ zaffa: [['groom
   }
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) St.mute(true); });
-window.__street = St; { if (window.Kahwety) St.hello(); else addEventListener('pointerdown', () => St.hello(), { once: true }); }
-}
+window.__street = St; }
