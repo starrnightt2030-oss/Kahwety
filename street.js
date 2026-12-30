@@ -6,6 +6,7 @@ const REAL = { hawi: { f: 'a/s_hawi.mp3' }, candy: { f: 'a/s_candy.mp3' }, gas: 
 /* إيقاع مؤقت لحد ما تسجيلك ييجي: د = دُم، ت = تك */
 const BEAT = { gor: ['د.تتد.ت.', 128, 1], nuba: ['د.ت.ت.د.ت.ت.', 176, 1.35], shaby: ['د.د.تتد.', 118, .9], eidmilad: ['د..ت..', 150, 1.2], eidom: ['د...ت...', 84, 1.1], sebou: ['د.د.ت.د.', 140, 1.7], grad: ['د.تتد.ت.', 132, 1.1] }; let AC = null;
 function beat([p, bpm, f]) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } const G = AC.createGain(); G.gain.value = 0; G.connect(AC.destination); let i = 0, nx = AC.currentTime + .05, dead = 0; const hit = (t, lo) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime((lo ? 150 : 420) * f, t); o.frequency.exponentialRampToValueAtTime((lo ? 62 : 240) * f, t + .12); g.gain.setValueAtTime(lo ? .9 : .4, t); g.gain.exponentialRampToValueAtTime(.001, t + (lo ? .28 : .09)); o.connect(g).connect(G); o.start(t); o.stop(t + .3); }, w = setInterval(() => { if (dead) return clearInterval(w); while (nx < AC.currentTime + .25) { const c = p[i++ % p.length]; if (c !== '.') hit(nx, c === 'د'); nx += 30 / bpm; } if (nx < AC.currentTime) nx = AC.currentTime + .05; }, 90); AC.resume && AC.resume(); return { set(v, q) { G.gain.value = q ? 0 : Math.max(0, Math.min(.8, v * cfg.vol.fx * .6)); }, stop() { dead = 1; clearInterval(w); G.gain.value = 0; } }; }
+const ALT = { shaby: 'farah', farah: 'zaffa', grad: 'farah' };
 const WHO = {
   gas: { img: 'c_gas', w: 238, h: 136, v: 58, say: VO.SELL.gas.call }, lamp: { img: 'c_lamp', w: 223, h: 136, v: 44, say: VO.SELL.lamp.call }, roba: { img: 'c_roba', w: 255, h: 136, v: 40, say: VO.SELL.roba.call },
   karo: { img: 'c_karo', w: 255, h: 136, v: 40, say: VO.SELL.karo.call }, veg: { img: 'c_veg', w: 255, h: 136, v: 46, say: VO.SELL.veg.call },
@@ -14,8 +15,8 @@ const WHO = {
 };
 let c = null, A = [], next = 0, walkers = 0, traffic = 0, hi = null, list = [], id = 0, t = 0;
 function voice(k) {
-  if (!cfg.snd) return null; const own = window.__snd && __snd.own && __snd.own(k); if (own) return { set(v, q) { if (q) own.pause(); else { if (own.paused) own.play().catch(() => {}); own.volume = Math.max(0, Math.min(1, v * cfg.vol.fx)); } }, stop() { own.pause(); own.onended = null; } };
-  const rec = REAL[k];
+  if (!cfg.snd) return null; const own = window.__snd && __snd.own && (__snd.own(k) || (ALT[k] && __snd.own(ALT[k]))); if (own) return { set(v, q) { if (q) own.pause(); else { if (own.paused) own.play().catch(() => {}); own.volume = Math.max(0, Math.min(1, v * cfg.vol.fx)); } }, stop() { own.pause(); own.onended = null; } };
+  const rec = REAL[k] || (k === 'farah' && REAL.zaffa);
   if (rec) { const a = new Audio(rec.f); a.loop = true; a.volume = 0; if (rec.at) a.currentTime = rec.at; a.play().catch(() => {}); return { set(v, q) { if (q) a.pause(); else { if (a.paused) a.play().catch(() => {}); a.volume = Math.max(0, Math.min(1, v * (rec.v || 1) * cfg.vol.fx)); } }, stop() { a.pause(); a.src = ''; } }; }
   return BEAT[k] ? beat(BEAT[k]) : null;
 }
