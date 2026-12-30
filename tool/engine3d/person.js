@@ -78,6 +78,10 @@ skinMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#inclu
   .replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*rimL*.45*vec3(1.,.86,.66);\n#include <opaque_fragment>'); };
 const lineMat = new T.MeshBasicMaterial({ color: '#2b120e', side: T.BackSide });
 lineMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ol;').replace('#include <begin_vertex>', 'vec3 transformed=position+normal*ol;'); };
+/* ضل على الأرض: نفس الجسم مفرود ناحية الشمس، ومن غير ما يتقل فوق بعضه */
+const SUN = { value: new T.Vector3(5, -11, 3.8).normalize() }; export const setSun = a => SUN.value.set(...a).normalize();
+const shadeMat = new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); shadeMat.keep = 1;
+shadeMat.onBeforeCompile = s => { s.uniforms.uSun = SUN; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uSun;').replace('#include <project_vertex>', 'vec4 wp=modelMatrix*vec4(transformed,1.);wp.xyz+=uSun*(max(wp.y,.012)-.012)/-uSun.y;wp.y=.012;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;'); };
 const cache = {};
 const HIP = .74, SPN = 1.28, HEAD = 1.42;
 function build(k) {
@@ -159,9 +163,10 @@ const PAR = { spine: 'root', head: 'spine', pup: 'head', lid: 'head', brow: 'hea
 export class Person extends T.Group {
   constructor(k) {
     super(); const c = cache[k] = cache[k] || build(k), b = this.b = {}; this.k = k; this.tris = c.tris; const abs = { root: [0, 0, 0], ...c.J }; BN.forEach(n => { b[n] = new T.Bone(); b[n].rotation.order = 'YXZ'; }); BN.forEach(n => { if (PAR[n]) { b[PAR[n]].add(b[n]); const a = abs[n], p = abs[PAR[n]]; b[n].position.set(a[0] - p[0], a[1] - p[1], a[2] - p[2]); } });
-    b.root.updateMatrixWorld(true); const sk = new T.Skeleton(BN.map(n => b[n])); this.m = new T.SkinnedMesh(c.geo, skinMat); this.m.add(b.root); this.m.bind(sk, new T.Matrix4()); this.m.castShadow = true; this.m.receiveShadow = true; this.l = new T.SkinnedMesh(c.geo, lineMat); this.l.bind(sk, new T.Matrix4()); this.l.frustumCulled = this.m.frustumCulled = false; this.add(this.m, this.l); this.scale.setScalar(c.o.h || 1);
+    b.root.updateMatrixWorld(true); const sk = new T.Skeleton(BN.map(n => b[n])); this.m = new T.SkinnedMesh(c.geo, skinMat); this.m.add(b.root); this.m.bind(sk, new T.Matrix4()); this.m.castShadow = true; this.m.receiveShadow = true; this.l = new T.SkinnedMesh(c.geo, lineMat); this.l.bind(sk, new T.Matrix4()); this.sh = new T.SkinnedMesh(c.geo, shadeMat); this.sh.bind(sk, new T.Matrix4()); this.sh.renderOrder = -1; this.sh.frustumCulled = this.l.frustumCulled = this.m.frustumCulled = false; this.add(this.m, this.l, this.sh); this.scale.setScalar(c.o.h || 1);
     this.ry0 = { head: b.head.position.y, root: 0 }; this.pose = 'stand'; this.ph = Math.random() * 6; this.sp = 0; this.t = Math.random() * 9; this.look = null; this.blink = 2 + Math.random() * 3; this.talk = 0; this.R = {}; BN.forEach(n => this.R[n] = [0, 0, 0]); this.y = 0; this.lean = 0;
   }
+  kill() { this.m.skeleton.dispose(); }
   // حاجة في الإيد أو على الجسم: بتتحط بمكانها والشخص واقف مظبوط
   hold(bone, obj, p) { const j = bone === 'root' ? [0, 0, 0] : cache[this.k].J[bone], P = PAR[bone]; obj.position.set(p[0] - j[0], p[1] - j[1], p[2] - j[2]); this.b[bone].add(obj); return obj; }
   // حركة: بتقرّب كل مفصل للوضع المطلوب بنعومة، فالنقلة بين المشي والقعدة طبيعية

@@ -15,7 +15,7 @@ const pay = t => POOL[t.k][2] + (t.n > 1 ? t.n * 4 : 0) + Math.min(80, (cfg.leve
 function dot() { const n = waiting(); $('dyDot').hidden = !n; $('dyDot').textContent = n; }
 const DAY = VO.STAFF.boss.day, HELLO = DAY.slice(0, 4);
 function panel(msg) {
-  msg = msg || rnd(HELLO); window.__snd && __snd.say('boss', msg, 1);
+  if (msg) window.__snd && __snd.say('boss', msg, 1);
   const s = streak(), done = canTake() ? s.n : D.n, t = tasks(), all = t.l.every(x => x.got);
   const nd = canTake() ? s.n : Math.max(0, D.n - 1), vd = GIFT[nd]; T.modal(`<div class="gft"><div class="gH"><h2>هدية كل يوم</h2><div class="rays ${canTake() ? '' : 'of'}"><img src="a/ch_${canTake() ? 0 : 1}.png" alt=""></div><b>${vd} ج</b><p>${canTake() ? `اليوم ${nd + 1} من 7` : 'خدت هدية النهارده، بكرة ' + GIFT[D.n % 7] + ' ج'}</p><button class="btn" id="dyT" ${canTake() ? '' : 'disabled'}>${canTake() ? 'افتح الصندوق' : 'تعالى بكرة'}</button></div>
   <div class="gW">${GIFT.map((v, i) => `<div class="${i < done ? 'got' : canTake() && i === done ? 'now' : ''} ${i === 6 ? 'big' : ''}"><small>${i + 1}</small><img src="a/${i === 6 ? 'ch_1' : 'ic_coin'}.png" alt=""><b>${v}</b></div>`).join('')}</div><p class="nt2">${canTake() && s.forgive ? 'فوّت يوم، بس المعلمة سامحتك المرة دي.' : 'لو فوّت يوم، المعلمة بتسامح مرة في الأسبوع.'}</p>
