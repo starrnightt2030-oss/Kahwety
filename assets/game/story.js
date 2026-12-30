@@ -22,10 +22,12 @@ function goal(j) {
   const n = NIGHTS[N], c = n.q[j + 1], k = nightCfg(N, j, cfg.carry === false), r = quipOf(N, j); T.modal(`<h2>${n.t}</h2><p style="text-align:center;font-size:17px">اخترت: ${c[0]}<br><span style="color:#ffd88a">${c[1]}</span></p><div class="vis"><img src="a/t_${r[0]}_b.png" alt="${NAMES[r[0]]}"><p>${r[1]}</p></div><div class="game" style="display:block"><h3 style="font-size:25px">هدف الليلة</h3><p style="font-size:17px">${goalText(N, k)}</p><h3 style="font-size:25px;margin-top:10px">لو كسبت</h3><p style="font-size:17px;color:#ffd88a">${n.win}</p></div><button class="btn" id="mA">افتح الباب</button>`);
   window.__snd && __snd.say(r[0], r[1], 1); $('mA').onclick = () => { T.shut(); close(); window.__play.begin(N, j); };
 }
-function open(n) { window.__street && __street.hush(); N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n % 12 + 1}: ${NIGHTS[n].t}`; $('story').style.backgroundImage = `url(a/s_${NIGHTS[n].bg}.jpg)`; $('story').classList.add('show'); line(); }
+/* خلفية كل محافظة: نهار أو ليل، ومطرة أو فرح فوقها */
+const SKY = { day: 'd', street: 'd', sea: 'd' }; function scene(n) { const g = Math.floor(n / 12), b = NIGHTS[n].bg, e = $('stBg'); e.className = b; e.style.backgroundImage = `url(a/g_${g}_${SKY[b] || 'n'}.webp)`; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }
+function open(n) { window.__street && __street.hush(); N = n; i = 0; $('stage').innerHTML = ''; NIGHTS[n].l.forEach(([k]) => ['a', 'b'].forEach(m => { new Image().src = `a/t_${k}_${m}.png`; })); $('stT').textContent = `الليلة ${n % 12 + 1}: ${NIGHTS[n].t}`; scene(n); $('story').classList.add('show'); line(); }
 function close() { hush(); clearInterval(timer); typing = false; $('story').classList.remove('show'); }
 $('talk').onclick = () => { if (typing) done(); };
 $('stX').onclick = () => { close(); window.__play.lobby(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
-window.__story = { hush, open };
+window.__story = { hush, open, scene, sky: n => `a/g_${Math.floor(n / 12)}_${SKY[NIGHTS[n].bg] || 'n'}.webp` };
 }

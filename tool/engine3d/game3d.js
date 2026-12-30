@@ -69,7 +69,7 @@ class Home extends Cafe {
 }
 /* السلاسة: بنقيس السرعة الحقيقية. القهوة نفسها صورة ثابتة، فالدقة بتفضل عالية وبتنزل درجة بسيطة بس لو الموبايل ضعيف جدًا */
 let t0 = 0, low = 0; function auto() { const n = performance.now(); if (!t0 || n - t0 > 6000) { t0 = n; fN = 0; } fN++; if (n - t0 < 1500) return; fps = fN * 1000 / (n - t0); t0 = n; fN = 0; const top = Math.min(devicePixelRatio || 1, lim), min = Math.min(top, top * .62), aim = cur && cur.half ? 22 : 40; if (fps < aim && dpr > min + .02) { if (++low > 1) { low = 0; dpr = Math.max(min, dpr * .85); size(); } } else low = 0; }
-function size() { if (!R) return; const p = R.domElement.parentElement; if (!p) return; W = p.clientWidth || W; H = p.clientHeight || H; R.setPixelRatio(dpr); R.setSize(W, H); cur && cur.fit(); }
+function size() { if (!R) return; const p = R.domElement.parentElement; if (!p) return; W = p.clientWidth || W; H = p.clientHeight || H; R.setPixelRatio(dpr); R.setSize(W, H); if (cur) { cur.fit(); cur.rz = null; } }
 const E3 = { climb: 3, ready: load(), get fps() { return fps; }, get dpr() { return dpr; },  get cur() { return cur; }, ok: (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } })(),
   cafe(el, O) { boot(); quality(O.q ?? 1); E3.stop(); el.prepend(R.domElement); W = el.clientWidth; H = el.clientHeight; cur = new Cafe(O); E3.climb = 3; size(); return cur; },
   home(el, O) { boot(); quality(O.q ?? 1); E3.stop(); el.prepend(R.domElement); W = el.clientWidth; H = el.clientHeight; cur = new Home(O); E3.climb = 0; size(); return cur; }, MAP: { MP, GAP },

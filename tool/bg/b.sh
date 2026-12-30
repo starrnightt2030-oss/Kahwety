@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; NODE_PATH=/home/claude/e3/node_modules /opt/npm-tools/node_modules/esbuild/bin/esbuild scenes.js --bundle --platform=node --format=cjs --log-level=error --alias:three=/home/claude/mrdoob/three.js/build/three.module.js --alias:three/addons=/home/claude/mrdoob/three.js/examples/jsm --outfile=/home/claude/bg/scenes.cjs
