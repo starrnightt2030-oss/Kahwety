@@ -91,5 +91,5 @@ function mineP() {
     if (d.d) { const o = own.splice(+d.d, 1)[0]; try { await tx('readwrite', q => q.delete(o.id)); } catch (er) {} reTheme(); thmBtn(); again(); } };
 }
 $('tRad').onclick = panel;
-window.__snd = { fx, say, hush, idx, panel, MAP, TR, HAS, get radio() { return rad; }, get theme() { return thm; }, own: k => ownPlay(k), get files() { return own; }, shout, guess, tick, LIVE, get live() { return [live, lvS, lv]; }, get amb() { return amb && amb[amb.cur]; } };
+window.__snd = { LIVE, fx, say, hush, idx, panel, MAP, TR, HAS, get radio() { return rad; }, get theme() { return thm; }, own: k => ownPlay(k), get files() { return own; }, shout, guess, tick, get live() { return [live, lvS, lv]; }, get amb() { return amb && amb[amb.cur]; } };
 }
