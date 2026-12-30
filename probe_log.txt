@@ -1,0 +1,13 @@
+12-30 07:30:15.846   964   964 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 07:30:32.935  3254  3254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 07:30:32.938  3254  3254 I AndroidRuntime: Using default boot image
+12-30 07:30:32.938  3254  3254 I AndroidRuntime: Leaving lock profiling enabled
+12-30 07:30:33.125  3254  3254 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-30 07:30:33.713  3254  3254 I AndroidRuntime: VM exiting with result code 0.
+12-30 07:30:34.965  3320  3420 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-30 07:31:45.027  5152  5152 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 07:31:45.039  5152  5152 I AndroidRuntime: Using default boot image
+12-30 07:31:45.043  5152  5152 I AndroidRuntime: Leaving lock profiling enabled
+12-30 07:31:45.251  5152  5152 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-30 07:31:45.392  5152  5152 I AndroidRuntime: VM exiting with result code 0.
+12-30 07:31:45.623  5168  5199 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).

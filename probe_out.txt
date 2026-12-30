@@ -1,0 +1,70 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+94211648 assets/flutter_assets/assets/game/mykit.js (OK - compressed)
+Verification successful
+install over: Success
+12-30 07:30:26.146   337   337 I Zygote  : Process 1513 exited due to signal 9 (Killed)
+12-30 07:30:26.154   132   138 W lowmemorykiller: Failed to open /proc/1513/task; errno=2: process pid(1513) might have died
+12-30 07:30:26.154   132   138 E lowmemorykiller: process_mrelease 1513 failed: No such process
+12-30 07:30:28.211     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 923) process group...
+12-30 07:30:28.228     0     0 I init    : Service 'idmap2d' (pid 923) received signal 9
+12-30 07:30:33.115     0     0 I init    : Sending signal 9 to service 'artd' (pid 3123) process group...
+12-30 07:30:35.748   523   554 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.os.NativeTombstoneManagerService
+12-30 07:30:35.748   523   554 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.os.NativeTombstoneManagerService took to complete: 0ms
+12-30 07:30:40.930   523  3704 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.NativeTombstoneManagerService
+12-30 07:30:40.930   523  3704 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.NativeTombstoneManagerService took to complete: 0ms
+12-30 07:30:43.124   337   337 I Zygote  : Process 3782 exited due to signal 9 (Killed)
+12-30 07:30:43.851   337   337 I Zygote  : Process 3832 exited due to signal 9 (Killed)
+12-30 07:30:47.286   337   337 I Zygote  : Process 2376 exited due to signal 9 (Killed)
+12-30 07:30:51.499   337   337 I Zygote  : Process 4114 exited due to signal 9 (Killed)
+12-30 07:30:51.834   337   337 I Zygote  : Process 4225 exited due to signal 9 (Killed)
+12-30 07:30:53.115     0     0 I init    : Sending signal 9 to service 'vendor.drm-clearkey-service' (pid 4050) process group...
+12-30 07:30:54.062     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 3187) process group...
+12-30 07:30:54.091     0     0 I init    : Service 'idmap2d' (pid 3187) received signal 9
+12-30 07:31:11.382     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 4560) process group...
+12-30 07:31:11.393     0     0 I init    : Service 'idmap2d' (pid 4560) received signal 9
+12-30 07:31:42.553   523  2179 W ActivityTaskManager: Force removing ActivityRecord{e5cc8ce u0 com.kahwety.kahwety/.MainActivity t8 f}}: app died, no saved state
+12-30 07:31:42.583   988   988 I Zygote  : Process 4712 exited due to signal 9 (Killed)
+12-30 07:31:42.595   337   337 I Zygote  : Process 3320 exited due to signal 9 (Killed)
+12-30 07:31:58.122     0     0 I init    : Sending signal 9 to service 'artd' (pid 5141) process group...
+12-30 07:32:03.632   337   337 I Zygote  : Process 4228 exited due to signal 9 (Killed)
+        TOTAL   140456    76840    36052      234   275828    69472    60077     4760
+           TOTAL PSS:   140456            TOTAL RSS:   275828       TOTAL SWAP PSS:      234
+alive pid 5168
+build 28 files ["object",true]
+station القرآن الكريم [["القرآن الكريم","wait"],null]
+station القرآن الكريم [["القرآن الكريم","on"],null]
+station القرآن الكريم [["القرآن الكريم","on"],null]
+station القرآن الكريم [["القرآن الكريم","on"],null]
+    https://geo.dailymotion.com [{"p":false,"m":false,"t":57.8,"vol":1,"src":"blob:https://geo.dailymotion.com/e900f909-01cc-4422-a3c1-567"},{"p":true,"m":false,"t":0,"vol":1,"src":""},{"p":true,"m":false,"t":0,"vol":1,"src":""}]
+station راديو التسعينات [["راديو التسعينات","on"],7.97503]
+station راديو التسعينات [["راديو التسعينات","on"],16.978281]
+station راديو التسعينات [["راديو التسعينات","on"],25.981623]
+station راديو التسعينات [["راديو التسعينات","on"],34.983529]
+station نجوم إف إم [["نجوم إف إم","on"],8.224916]
+station نجوم إف إم [["نجوم إف إم","on"],17.227407]
+station نجوم إف إم [["نجوم إف إم","on"],26.230347]
+station نجوم إف إم [["نجوم إف إم","on"],35.235196]
+station إذاعة الأغاني [["إذاعة الأغاني","wait"],null]
+station إذاعة الأغاني [["إذاعة الأغاني","on"],null]
+station إذاعة الأغاني [["إذاعة الأغاني","on"],null]
+station إذاعة الأغاني [["إذاعة الأغاني","on"],null]
+    https://geo.dailymotion.com [{"p":false,"m":false,"t":62.9,"vol":1,"src":"blob:https://geo.dailymotion.com/ecbd3ea2-985c-48f9-b321-86f"},{"p":true,"m":false,"t":0,"vol":1,"src":""},{"p":true,"m":false,"t":0,"vol":1,"src":""}]
+12-30 07:35:04.043     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-30 07:35:04.046     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-30 07:35:04.047     0     0 I init    : starting service 'exec 24 (/system/bin/lmkd --reinit)'...
+12-30 07:35:04.068     0     0 I init    : ... started service 'exec 24 (/system/bin/lmkd --reinit)' has pid 6663
+12-30 07:35:03.911   132   132 I lowmemorykiller: lmkd data connection established
+12-30 07:35:03.945   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-30 07:35:03.945   132   132 I lowmemorykiller: Properties reinitilized
+12-30 07:35:03.945  6663  6663 I lowmemorykiller: lmkd updated properties successfully
+12-30 07:35:03.945   132   132 I lowmemorykiller: lmkd data connection dropped
+12-30 07:35:03.945   132   132 I lowmemorykiller: closing lmkd data connection
+12-30 07:35:04.152     0     0 I init    : Service 'exec 24 (/system/bin/lmkd --reinit)' (pid 6663) exited with status 0 oneshot service took 0.102000 seconds in background
+12-30 07:35:04.155     0     0 I init    : Sending signal 9 to service 'exec 24 (/system/bin/lmkd --reinit)' (pid 6663) process group...
