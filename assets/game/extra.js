@@ -25,7 +25,7 @@ function panel(msg) {
   $('mbox').querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { const x = t.l[+b.dataset.t]; if (x.got || x.p < x.n) return; x.got = 1; cfg.money += pay(x); T.save(); T.snd('win'); again(DAY[5]); }; });
   $('dyA').onclick = () => { if (t.all || !t.l.every(x => x.got)) return; t.all = 1; cfg.money += 200; cfg.rep += 5; T.save(); T.snd('win'); again(DAY[6]); };
 }
-$('tDay').onclick = () => panel(); /* أول ما تفتح في يوم جديد، الهدية بتطلع لوحدها */ setTimeout(function gg() { if (!canTake() || !Object.keys(cfg.stars || {}).length) return; if (T.shown() || (window.__play && __play.S) || document.querySelector('.scr.show')) return setTimeout(gg, 1500); panel(); }, 2600);
+$('tDay').onclick = () => panel(); /* أول ما تفتح في يوم جديد، الهدية بتطلع لوحدها */ setTimeout(function gg() { if (!canTake() || !Object.keys(cfg.stars || {}).length) return; if (T.shown() || (window.__play && __play.S) || document.querySelector('.scr.show,#story.show') || T.G) return setTimeout(gg, 1500); panel(); }, 2600);
 /* مكافأة الشغل الكويس في آخر الوردية */
 function bonus(S) { const o = [], add = (t, v) => { o.push([t, v]); cfg.money += v; }; if (!S.over.ok) return o; if (!S.lost) add('محدش مشي زعلان', 30); if (S.over.joy >= 97) add('رضا الناس كامل', 30); if (S.best >= 15) add('كومبو 15 أو أكتر', 40); if (S.exact >= 4 && !S.wrong) add('الحساب كله مظبوط', 30); return o; }
 /* ===== مهمة سريعة وسط الوردية ===== */
