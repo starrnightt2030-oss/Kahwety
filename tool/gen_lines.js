@@ -1,6 +1,6 @@
 // بيجمّع كل كلام كل شخصية في assets/game/lines.js بترتيب ثابت. الجديد بيتضاف في الآخر عشان أرقام الملفات ماتتغيرش
 const fs = require('fs'), G = __dirname + '/../assets/game/';
-const { NIGHTS } = require(G + 'nights.js'), Q = require(G + 'quips.js'), VO = require(G + 'vo.js');
+const { NIGHTS } = require(G + 'gov.js'), Q = require(G + 'quips.js'), VO = require(G + 'vo.js');
 let old = {}; try { old = require(G + 'lines.js'); } catch (e) {}
 const REC = fs.readdirSync(G + 'a').filter(f => /^v_\d\d-\d\.mp3$/.test(f)).map(f => f.slice(2, 6));
 const out = {}, add = (k, t) => { if (!t) return; k = VO.SAME[k] || k; const l = out[k] = out[k] || (old[k] || []).slice(); if (!l.includes(t)) l.push(t); };
@@ -10,5 +10,6 @@ for (const k in VO.SELL) Object.values(VO.SELL[k]).forEach(t => add(k, t));
 Object.values(VO.STAFF.waiter.order2).flat().forEach(t => add('waiter', t));
 NIGHTS.forEach((n, i) => n.l.forEach(([k, t], j) => { if (!REC.includes(String(i + 1).padStart(2, '0') + '-' + (j + 1))) add(k, t); }));
 Q.night.forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.visit).forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.shop).forEach(t => add('waiter', t));
+for (const k in VO.SHOW) VO.SHOW[k].forEach(t => add(k, t));
 fs.writeFileSync(G + 'lines.js', '// متولّد من tool/gen_lines.js. الملف: a/l_الشخصية_001.mp3 حسب ترتيب الجملة هنا\nconst LINES = ' + JSON.stringify(out, null, 1) + ";\nif (typeof module !== 'undefined') module.exports = LINES;\n");
 let t = 0; for (const k in out) { t += out[k].length; console.log(k, out[k].length, out[k].join('').length); } console.log('all', t);

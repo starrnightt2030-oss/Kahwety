@@ -1,0 +1,45 @@
+# نسخة تجربة منفصلة من فرع الشغل: تطبيق لوحده جنب اللعبة، من غير ما يلمس فرع live ولا صفحة الإصدارات
+name: Trial
+on:
+  push:
+    branches: [duet/kahwa-v24]
+permissions:
+  contents: read
+concurrency:
+  group: trial
+  cancel-in-progress: true
+jobs:
+  apk:
+    name: Trial APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the game rules
+        run: |
+          node test_game/rules.test.js
+          for f in assets/game/*.js; do node --check "$f"; done
+      - name: Prepare the offline game
+        run: |
+          curl -fsSL -o assets/game/a/rx.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf'
+          python3 tool/prepare_game.py assets/game
+          cp tool/trial_build.js assets/game/build.js
+          python3 tool/make_manifest.py assets/game 999999
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Create the Android project
+        run: |
+          flutter create --platforms=android --org com.kahwety --project-name kahwety .
+          rm -rf test
+          python3 tool/patch_android.py
+          sed -i 's/applicationId = .*/applicationId = "com.kahwety.trial"/' android/app/build.gradle.kts
+          sed -i 's/android:label="[^"]*"/android:label="قهاوي تجربة"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'com.kahwety.trial' android/app/build.gradle.kts
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --release --build-number 24
+      - run: cp build/app/outputs/flutter-apk/app-release.apk kahwety-trial.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: trial, path: kahwety-trial.apk, retention-days: 14, compression-level: 0 }

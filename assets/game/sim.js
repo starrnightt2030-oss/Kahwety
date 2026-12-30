@@ -10,7 +10,7 @@ const PALS = [['n5', 'n6'], ['n6', 'dither'], ['dither', 'x5'], ['n1', 'n3'], ['
 const LAY = [{ w: 540, n: 3, max: 5 }, { w: 560, n: 4, max: 5 }, { w: 600, n: 5, max: 7 }, { w: 640, n: 5, max: 7 }];
 /* ترابيزة جنب الباب، وتحت النصبة صفوف من ترابيزتين بينهم ممر واسع في النص، وبين كل صف والتاني ممر */
 function arrange(w, n, end = 900) {
-  const a = w / 2 - 116, left = n - 1, R = Math.ceil(left / 2), out = [[-a, 462]]; if (!R) return out; const y0 = 708, p = R > 1 ? Math.max(222, Math.min(250, (end - y0) / (R - 1))) : 0; let k = left;
+  const a = w / 2 - 116, left = n - 1, R = Math.ceil(left / 2), out = [[-a, 462]]; if (!R) return out; const y0 = R > 1 ? 708 : Math.max(708, Math.min(800, (708 + end) / 2)), p = R > 1 ? Math.max(222, Math.min(250, (end - y0) / (R - 1))) : 0; let k = left;
   for (let i = 0; i < R; i++) { const y = Math.round(y0 + p * i); if (k > 1) { out.push([-a, y], [a, y]); k -= 2; } else out.push([i % 2 ? a : -a, y]); } return out;
 }
 const side = x => x > 40 ? -122 : 122, FRONT = 22;

@@ -39,5 +39,5 @@ if __name__=='__main__':
     if w=='sh':
         AW=['#d1452f','#5fa84f','#3f8fd0','#e0a02e','#8a5ab0','#24918a','#d9622a','#c9507a']
         for i,n in enumerate('fol asab mak khod hal baq khz att smk ays gel asl hlw fsk fkh mnj atr sma mbl kshk kbd trz khs blh ztn hmm bzr ghs qmr klm frk alb krk twb mlh'.split()):
-            s=Sc();s.light('day');building(s,0,112,176,(TOWN+SEA+MUD)[i*4%15],dict(n=n,sg=['#a8302a','#2f7a4a','#2f5f8a','#7a3a1c','#5a3a7a'][i%5],aw=AW[i%8],sh=['#4f7a4a','#2f7a74','#6b3a24'][i%3],roof=[(20,['dish','pigeon'][i%2])]),0,i+3)
+            s=Sc();s.light('day');building(s,0,112,176,(TOWN+SEA+MUD)[i*4%15],dict(n=n,sg=['#a8302a','#2f7a4a','#2f5f8a','#7a3a1c','#5a3a7a'][i%5],aw=AW[i%8],sh=['#4f7a4a','#2f7a74','#6b3a24'][i%3],roof=[(20,['dish','pigeon'][i%2])]),0,6*i+1)
             im=tone(s.render(140,156,-14,80,2,26,4),.84,1.04);im.save(OUT+f'sh_{n}.webp','WEBP',quality=86,method=6)
