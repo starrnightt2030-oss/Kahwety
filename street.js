@@ -24,12 +24,13 @@ function actor(o) {
 }
 const kill = a => { a.tb && a.tb.remove(); a.e.remove(); a.b && a.b.remove(); a.s && a.s.remove(); a.askE && a.askE.remove(); a.snd && a.snd.stop(); A.splice(A.indexOf(a), 1); };
 const NO = ['ماشي يا كبير، رزقي على الله', 'براحتكم، الشارع واسع', 'كده؟ طب سلام!', 'هعدّي عليكم بكرة'];
-function ask(a) { // الزرارين فوق الضيف
+function ask(a) { // الزرارين فوق الضيف. والتفتيش بيدخل من غير استئذان
+  if (!a.k && a.who && window.__snd) __snd.say(a.who, a.say); if (a.must) { a.st = 'in'; a.done = 0; a.seg = 0; a.path = [[a.x, a.y], [c.D, 420]]; T.snd('bas'); return; }
   a.st = 'ask'; a.left = 11; const e = document.createElement('div'); e.className = 'ask'; e.innerHTML = '<button class="y">اتفضل</button><button class="n">مع السلامة</button>'; c.sg.append(e); a.askE = e; T.snd('chk');
   e.children[0].onclick = () => { a.st = 'in'; a.done = 0; a.seg = 0; a.path = [[a.x, a.y], [c.D, 420]]; e.remove(); a.askE = null; T.snd('tile'); };
   e.children[1].onclick = () => { T.snd('chk'); a.no && a.no(); St.out(a, rnd(NO)); };
 }
-function door(a, dt) { if (a.st === 'ask') { a.left -= dt; a.go = false; if (a.left <= 0) { a.no && a.no(); St.out(a, 'محدش رد عليّ!'); } return; } if (a.st === 'talk') { a.go = false; return; } step(a, dt); if (!a.done || a.st === 'out') return; a.done = 0; if (a.st === 'come') ask(a); else if (a.yes(a)) a.st = 'talk'; }
+function door(a, dt) { if (a.st === 'ask') { a.left -= dt; a.go = false; if (a.left <= 0) { a.no && a.no(); St.out(a, 'محدش رد عليّ!'); } return; } if (a.st === 'talk') { a.go = false; return; } step(a, dt); if (!a.done || a.st === 'out') return; a.done = 0; if (a.st === 'come') ask(a); else { const q = a.st; a.st = 'talk'; if (!a.yes(a)) a.st = q; } }
 function meet(a) { if (a.used || !c.meet(a.k)) return; a.used = 1; a.b.style.display = 'none'; }
 function step(a, dt) {
   a.t += dt; if (a.wait > 0) { a.wait -= dt; a.go = false; return; } let v = a.v * dt; a.go = true;
@@ -46,7 +47,7 @@ function place(a, dt = .016) { // الرسم في المحرك، وهنا الك
 /* طريق الزبون: من الرصيف للباب، وبعدين في الممر جنب ترابيزته */
 const road = (x, i = 2) => { const D = c.D, [gx, gy] = Shift.gate(x, i), [dx, dy] = Shift.CHAIR[i]; return [[D, PAVE], [D, 330], ...Shift.walk(c.S, D, 330, gx, gy), [x.x + dx * .97, x.y + dy * .97]]; };
 const along = (p, q) => { const d = p.slice(1).map((b, i) => Math.hypot(b[0] - p[i][0], b[1] - p[i][1])); let l = d.reduce((a, b) => a + b, 0) * q; for (let i = 0; i < d.length; i++) { if (l <= d[i]) { const f = d[i] ? l / d[i] : 0; return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f]; } l -= d[i]; } return p[p.length - 1]; };
-const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam']);
+const TOUR = new Set(['miser', 'hurry', 'regular', 'dither', 'guest', 'dj', 'seller', 'groom', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'amthal', 'beg', 'gas', 'roba', 'karo', 'veg', 'erk', 'fol', 'candy', 'oil', 'lift', 'sup', 'gam', 'hay', 'seha', 'kahr', 'dabet', 'x8']);
 const folk = (who, path, v) => actor({ img: 'k_' + who, who, walk: 1, w: 104, h: 147, path, v }), DNK = { c_roba: 1, c_karo: 1, c_veg: 1, c_lift: 1 };
 const St = {
   WHO, REAL, road,
