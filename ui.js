@@ -203,13 +203,7 @@ document.querySelectorAll('[data-tile]').forEach(b => { b.onclick = () => { cons
 const segN = () => document.querySelectorAll('#domN button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.n === cfg.domN); b.onclick = () => { cfg.domN = +b.dataset.n; save(); segN(); }; });
 /* عقل الخصوم: بيكبر مع المراحل، أو ثابت من الإعدادات. الرقم = وقت التفكير */
 const smart = () => cfg.brain === 1 ? 0 : cfg.brain === 2 ? 450 : (cfg.level || 0) < 3 ? 0 : Math.min(450, 60 + (cfg.level || 0) * 18);
-function settings() {
-  modal(`<h2>الإعدادات</h2><h3 style="font-size:25px">لون القهوة</h3><div class="cols">${TH.map((t, i) => `<button data-c="${i}" aria-pressed="${i === cfg.th}"><i style="background:${t[5]}"></i>${t[0]}</button>`).join('')}</div><label class="f">زيكا يجهّز ويوصّل لوحده بعد أول دوسة<input type="checkbox" id="sA" ${cfg.carry !== false ? 'checked' : ''}></label><label class="f">الأصوات<input type="checkbox" id="sS" ${cfg.snd ? 'checked' : ''}></label><h3 style="font-size:25px">مواقيت الصلاة</h3><label class="f">فكّرني بالصلاة<input type="checkbox" id="sP" ${cfg.pray ? 'checked' : ''}></label><label class="f">المحافظة<select id="sC">${Pray.cities.map((c, i) => `<option value="${i}" ${i === cfg.city ? 'selected' : ''}>${c[0]}</option>`).join('')}</select></label><table id="sT"></table><p style="font-size:14px">محسوبة بطريقة الهيئة المصرية العامة للمساحة، وممكن تفرق دقيقة عن مسجدك.</p><p style="text-align:center;font-size:14px" id="sVer"></p><div class="row"><button class="btn b" id="sTry">جرّب التذكير</button><button class="btn" id="sX">تمام</button></div>`);
-  const tab = () => { const t = Pray.times(new Date(), ...Pray.cities[cfg.city].slice(1)); $('sT').innerHTML = t.map((x, i) => `<tr><td>${pname(i, x)}</td><td>${clock(x)}</td></tr>`).join(''); }; tab();
-  $('mbox').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { cfg.th = +b.dataset.c; save(); paint(); $('mbox').querySelectorAll('[data-c]').forEach(q => q.setAttribute('aria-pressed', q === b)); }; });
-  $('sA').onchange = e => { cfg.carry = e.target.checked; save(); }; $('sS').onchange = e => { cfg.snd = e.target.checked; save(); }; $('sP').onchange = e => { cfg.pray = e.target.checked; save(); tick(); native(); }; $('sC').onchange = e => { cfg.city = +e.target.value; save(); tab(); arm(); tick(); native(); };
-  window.__show && __show.settings(); $('sVer').textContent = window.BUILD ? `النسخة ${window.BUILD}` : 'نسخة المتصفح'; window.__updBtn && __updBtn($('sVer')); $('sTry').onclick = () => { shut(); const n = Pray.next(new Date(), ...Pray.cities[cfg.city].slice(1)); call(n.i, n.at); }; $('sX').onclick = shut;
-}
+const settings = () => __scr.settings();
 $('gear').onclick = $('next').onclick = settings; const shown = () => $('modal').classList.contains('show');
 
 /* ================= تذكير الصلاة ================= */
@@ -241,5 +235,5 @@ const start = d => { if (d && d.g && d.g.s && !d.g.s.done) { G = d.g; G.busy = f
 const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(() => ({ g: G })); hot.ready ? hot.ready(start) : start(hot.data || {}); }
 window.__native = native; native();
 window.__bg = b => { b && window.__snd && __snd.hush(); b && window.__street && __street.mute(true); if (!ac) return; b ? ac.suspend() : paused || ac.resume(); };
-window.__t = { shown, home, bet, tick, get G() { return G; }, begin, call, settings, GAMES, cfg, save, snd, modal, shut, get paused() { return paused; }, audio: () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return ac; } };
+window.__t = { Pray, TH, paint, pname, clock, reArm() { arm(); tick(); native(); }, tryPray() { const n = Pray.next(new Date(), ...Pray.cities[cfg.city].slice(1)); call(n.i, n.at); }, shown, home, bet, tick, get G() { return G; }, begin, call, settings, GAMES, cfg, save, snd, modal, shut, get paused() { return paused; }, audio: () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return ac; } };
 }
