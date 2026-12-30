@@ -12,5 +12,6 @@ for (const k in VO.LAW) Object.values(VO.LAW[k]).forEach(t => add(k, t));
 Object.values(VO.STAFF.waiter.order2).flat().forEach(t => add('waiter', t));
 NIGHTS.forEach((n, i) => n.l.forEach(([k, t], j) => { if (!REC.includes(String(i + 1).padStart(2, '0') + '-' + (j + 1))) add(k, t); }));
 Q.night.forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.visit).forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.shop).forEach(t => add('waiter', t));
+for (const k in VO.MIND) VO.MIND[k].forEach((t, i) => { const w = VO.MINDW[k]; add(typeof w === 'function' ? w(i) : w, t); });
 fs.writeFileSync(G + 'lines.js', '// متولّد من tool/gen_lines.js. الملف: a/l_الشخصية_001.mp3 حسب ترتيب الجملة هنا\nconst LINES = ' + JSON.stringify(out, null, 1) + ";\nif (typeof module !== 'undefined') module.exports = LINES;\n");
 let t = 0; for (const k in out) { t += out[k].length; console.log(k, out[k].length, out[k].join('').length); } console.log('all', t);
