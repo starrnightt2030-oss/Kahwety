@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg, me = +window.BUILD || 0;
 /* الجديد في كل نسخة. الأحدث فوق، والرقم = النسخة اللي نزل فيها */
 const LOG = [
+  { b: 53, l: [['ic_gift', 'شاشة تحديث جديدة: بانر برقم النسخة وشريط تحميل بالنسبة، وبتنزّل اللي اتغير بس (محتاجة آخر ملف تطبيق)'], ['ic_book', 'بعد كل تحديث بتلاقي قايمة كاملة باللي اتضاف، ومفيش حاجة بتفوتك لو عدّيت كذا نسخة']] },
   { b: 51, l: [['ic_calm', 'الوقت بقى بيبدأ لما أول زبون يقعد، مش وإنت مستني الناس تدخل'], ['ic_tray', 'وقت الوردية زاد 10 ثواني، وأهداف الطلبات والفلوس بقت أقل من أول الليلة الرابعة'], ['ic_heart', 'لو الليلة وقفت معاك، كل محاولة بتخفف الهدف أكتر'], ['ic_mic', 'المطرب والغوريلا والزفة النوبي بيسلّموا ويودّعوا بصوتهم في الحفلات'], ['ic_book', 'الشخصيات بترد بالصوت على قرارك في ليالي القاهرة']] },
   { b: 50, l: [['ic_mic', 'عم صابر وعم قرني والعروسة اتركبوا، وكده حوارات الـ27 محافظة كلها بقت بالصوت']] },
   { b: 49, l: [['ic_mic', 'ميدو وست أمثال بقوا بيتكلموا في كل المحافظات، من الجيزة لمطروح']] },
@@ -38,7 +39,13 @@ const LOG = [
   { b: 17, l: [['ic_note', 'مقدمة للعبة، وزفة بالعريس والعروسة'], ['ic_shop', 'بتاع الزيت وبتاع اللفت'], ['ic_mic', 'شاشة «أصواتي»']] }
 ];
 const row = ([i, t]) => `<div class="nws"><img src="a/${i}.png" alt=""><p>${t}</p></div>`;
-function news(from) { const l = LOG.filter(x => x.b > from && x.b <= Math.max(me, LOG[0].b)).flatMap(x => x.l).slice(0, 9); if (!l.length) return false; T.modal(`<h2>نزل تحديث جديد!</h2><p style="text-align:center">إنت دلوقتي على النسخة ${me}. الجديد:</p>${l.map(row).join('')}<button class="btn" id="mA">يلا نشوف</button>`); $('mA').onclick = T.shut; return true; }
+const MAX = 12, TOP = LOG[0].b;
+/* كل اللي نزل بعد آخر حاجة شافها اللاعب، حتى لو عدّى كذا نسخة */
+function news(from) {
+  const l = LOG.filter(x => x.b > from).flatMap(x => x.l); if (!l.length) return false;
+  T.modal(`<h2>القهوة اتجددت!</h2><p style="text-align:center">إنت دلوقتي على النسخة ${me}. ${l.length === 1 ? 'اللي اتضاف:' : l.length === 2 ? 'اتضاف حاجتين:' : `اتضاف ${l.length} ${l.length < 11 ? 'حاجات' : 'حاجة'}:`}</p>${l.slice(0, MAX).map(row).join('')}${l.length > MAX ? '<p style="text-align:center">وحاجات تانية كتير هتشوفها وإنت بتلعب.</p>' : ''}<button class="btn" id="mA">يلا نلعب</button>`);
+  $('mA').onclick = T.shut; return true;
+}
 /* إشعار بينزل من فوق */
 function bar(text, act, f) { let e = $('upB'); if (!e) { e = document.createElement('div'); e.id = 'upB'; document.body.append(e); } e.innerHTML = '<p></p>' + (act ? '<button class="go"></button>' : '') + '<button class="x" aria-label="اقفل الإشعار">✕</button>'; e.firstChild.textContent = text; if (act) { e.children[1].textContent = act; e.children[1].onclick = f; } e.lastChild.onclick = () => e.classList.remove('show'); requestAnimationFrame(() => e.classList.add('show')); if (!act) setTimeout(() => e.classList.remove('show'), 5000); }
 const send = m => window.KahwetyUpdate && KahwetyUpdate.postMessage(m);
@@ -48,7 +55,15 @@ window.__upd = (state, b) => { window.__updS = state;
   else if (state === 'latest' && asked) bar(`إنت على آخر نسخة: ${b}`); asked = false; };
 let asked = false, sure = 0; const confirmed = () => { if (Date.now() - sure < 6000) return true; sure = Date.now(); bar('الوردية هتتقفل. دوس تاني لو موافق.', 'حدّث', () => send('go')); return false; };
 window.__updBtn = box => { if (!window.KahwetyUpdate) return; const b = document.createElement('button'); b.className = 'btn b'; b.textContent = 'دوّر على تحديث'; b.onclick = () => { asked = true; bar('بدوّر على تحديث..'); send('check'); }; box.after(b); };
-/* أول فتحة بعد التحديث */
-if (me) { const old = cfg.build || 0, veteran = Object.keys(cfg.stars || {}).length > 0; if (old !== me) { cfg.build = me; if (veteran || old) { cfg.seen = 1; const go = () => { if (T.shown() || (window.__play && __play.S) || $('story').classList.contains('show')) return setTimeout(go, 1500); if (news(old || me - 1)) T.save(); }; setTimeout(go, 700); } T.save(); } }
+/* أول فتحة بعد التحديث. logB = آخر حاجة اتعرضت، وبيتحفظ لما الرسالة تظهر فعلًا عشان ماتضيعش لو اللعبة اتقفلت قبلها */
+if (me) {
+  const old = cfg.build || 0, veteran = Object.keys(cfg.stars || {}).length > 0, from = cfg.logB || old || (veteran ? me - 1 : TOP);
+  if (!cfg.logB) cfg.logB = from;
+  if (old !== me) { cfg.build = me; if (veteran || old) cfg.seen = 1; }
+  T.save();
+  const go = () => { if (T.shown() || (window.__play && __play.S) || $('story').classList.contains('show')) return setTimeout(go, 400); if (news(from)) { cfg.logB = TOP; T.save(); } window.__newsDue = false; };
+  /* هدية كل يوم بتستنى لحد ما رسالة الجديد تتقفل */
+  if (from < TOP) { window.__newsDue = true; setTimeout(go, 700); } else if (old && old < me) setTimeout(() => bar(`اللعبة اتحدثت للنسخة ${me}`), 900);
+}
 window.__news = news;
 }
