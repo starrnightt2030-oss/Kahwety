@@ -11,7 +11,7 @@ const go = a => a && a.paused && a.play().catch(() => {}), fade = (a, v) => { co
 const pool = {}; function fx(n, v = 1) { if (!cfg.snd || T.paused) return; const p = pool[n] = pool[n] || { i: 0, l: [0, 1, 2].map(() => new Audio(`a/s_${n}.mp3`)) }; const a = p.l[p.i++ % 3]; a.volume = Math.min(1, v * cfg.vol.fx); try { a.currentTime = 0; } catch (e) {} a.play().catch(() => {}); }
 const MAP = { tile: ['glass', .5], chk: ['clink', .4], bas: ['coin', .7], win: ['win', .7], dice: ['dice', .7], card: ['card', .6] };
 /* كلام الشخصيات: عدد الجُمل اللي اتسجلت من أول قايمة كل شخصية في lines.js */
-const HAS = {boss: 110, amthal: 25, coal: 33, n3: 72, regular: 96, miser: 48, dither: 53, dj: 52, seller: 50, guest: 42, n5: 20, n6: 48, hurry: 54, groom: 37, n1: 32, n4: 53, n2: 12, hawi: 7, beg: 5, bride: 6, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 215, veg: 4, hay: 10, seha: 10, kahr: 11, dabet: 15, x8: 9, samir: 4, x5: 4, x6: 13, awad: 9};
+const HAS = {shaby: 2, gor: 2, nub: 2, boss: 114, amthal: 25, coal: 35, n3: 73, regular: 98, miser: 50, dither: 53, dj: 54, seller: 51, guest: 44, n5: 20, n6: 48, hurry: 55, groom: 38, n1: 32, n4: 53, n2: 12, hawi: 7, beg: 5, bride: 7, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 220, veg: 4, hay: 10, seha: 10, kahr: 11, dabet: 15, x8: 9, samir: 4, x5: 4, x6: 13, awad: 9};
 const idx = (k, t) => { k = VO.SAME[k] || k; const i = (LINES[k] || []).indexOf(t); return i >= 0 && i < (HAS[k] || 0) ? `a/l_${k}_${String(i + 1).padStart(3, '0')}.mp3` : ''; };
 function say(k, t, force) { const f = idx(k, t); if (!f || !cfg.snd || T.paused) return false; if (voice && !voice.paused && !force) return false; hush(); voice = new Audio(f); voice.volume = Math.min(1, cfg.vol.voc); voice.play().catch(() => {}); return true; }
 const hush = () => { if (voice) { voice.pause(); voice = null; } };
@@ -92,5 +92,5 @@ function mineP() {
     if (d.d) { const o = own.splice(+d.d, 1)[0]; try { await tx('readwrite', q => q.delete(o.id)); } catch (er) {} reTheme(); thmBtn(); again(); } };
 }
 $('tRad').onclick = panel;
-window.__snd = { LIVE, mine() { muted0 = thMute; back1 = 1; mineP(); }, fx, say, hush, idx, panel, MAP, TR, HAS, get radio() { return rad; }, get theme() { return thm; }, own: k => ownPlay(k), get files() { return own; }, shout, guess, tick, get live() { return [live, lvS, lv]; }, get amb() { return amb && amb[amb.cur]; } };
+window.__snd = { LIVE, get talking() { return !!voice && !voice.paused; }, mine() { muted0 = thMute; back1 = 1; mineP(); }, fx, say, hush, idx, panel, MAP, TR, HAS, get radio() { return rad; }, get theme() { return thm; }, own: k => ownPlay(k), get files() { return own; }, shout, guess, tick, get live() { return [live, lvS, lv]; }, get amb() { return amb && amb[amb.cur]; } };
 }

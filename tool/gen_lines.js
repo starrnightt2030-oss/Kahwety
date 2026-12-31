@@ -16,5 +16,7 @@ for (const k in VO.MIND) VO.MIND[k].forEach((t, i) => { const w = VO.MINDW[k]; a
 const NEW0 = {}; for (const k in out) NEW0[k] = out[k].length; for (const k in VO.FATE) add(...VO.FATE[k]);
 /* حوارات محافظات القوالب (من الجيزة): بتتبني من govs.js، وبتتضاف في الآخر */
 const ctx = {}; ctx.window = ctx; require('vm').runInNewContext(['nights.js', 'govs.js'].map(f => fs.readFileSync(G + f, 'utf8')).join('\n;') + '\n;globalThis.ALLN = NIGHTS;', ctx); for (let i = NIGHTS.length; i < ctx.ALLN.length; i++) ctx.ALLN[i].l.forEach(([k, t]) => add(k, t));
+/* ردود الشخصيات بعد قرار ليالي القاهرة، من story.js */
+const qg = {}; require('vm').runInNewContext(fs.readFileSync(G + 'story.js', 'utf8').match(/const QG = (\[.*?\]);\r?\n/)[0] + ';globalThis.Q = QG;', qg); qg.Q.forEach(r => r.forEach(([k, t]) => add(k, t)));
 fs.writeFileSync(G + 'lines.js', '// متولّد من tool/gen_lines.js. الملف: a/l_الشخصية_001.mp3 حسب ترتيب الجملة هنا\nconst LINES = ' + JSON.stringify(out, null, 1) + ";\nif (typeof module !== 'undefined') module.exports = LINES;\n");
 let t = 0; for (const k in out) { t += out[k].length; console.log(k, out[k].length, out[k].join('').length); } console.log('all', t);
