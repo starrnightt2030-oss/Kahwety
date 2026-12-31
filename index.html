@@ -298,6 +298,12 @@ input[type=checkbox]{width:27px;height:27px;accent-color:#ffb35c}select{min-heig
 .lwG.el{background:#12382f}.lwG.el button{aspect-ratio:auto;display:grid;justify-items:center;gap:0;padding:5px 2px 6px;background:#1b4a40;border:2px solid #2b6a5c;opacity:.55}.lwG.el button img{height:52px;width:auto;filter:grayscale(1)}.lwG.el .on{opacity:1;border-color:#ffc95c;background:#27665a}.lwG.el .on img{filter:none}.lwG.el span{font-size:13px;font-weight:600;color:#fff3df}.lwG.el em{font-style:normal;font-size:12px;color:#ffd88a}
 .lwM{position:relative;height:36px;border-radius:12px;background:#0f2420;border:3px solid var(--ink);overflow:hidden}.lwM i{display:block;height:100%;background:linear-gradient(90deg,#2fae6a,#7fd06a);transition:width .25s}.lwM i.hot{background:linear-gradient(90deg,#f0a02e,#e0342e)}.lwM u{position:absolute;top:0;bottom:0;width:4px;background:#fff}.lwM b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:17px;text-shadow:0 2px 3px #000}
 .lwC{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;min-height:38px}.lwC span{padding:4px 13px;border-radius:12px;background:#fff0d2;color:var(--ink);font-weight:700;font-size:17px;animation:lwP .3s}@keyframes lwP{from{scale:.4;opacity:0}}.lwG.ln{grid-template-columns:repeat(3,1fr);background:#24345a}.lwG.ln button{background:#f0dcb4;aspect-ratio:.95;overflow:hidden}.lwG.ln .ok{outline:4px solid #3fd08a}.lwG.ln .no{outline:4px solid #ff5f5f}.lwG.ln .dim{opacity:.4}.lwD{width:210px;margin:-8px auto;display:block}
+.ptD{position:absolute;inset:0;z-index:890;pointer-events:none}.ptD>*{position:absolute}.ptB{translate:-50% -50%;z-index:3}.ptB b{display:block;padding:5px 20px 9px;font:400 23px/1.2 Rakkas,serif;white-space:nowrap;color:#fff6df;background:linear-gradient(#d8325f,#a01c48);border:3px solid #ffd86a;border-radius:12px;box-shadow:0 5px 0 rgba(60,8,28,.55)}
+.ptN{width:0;height:0}.ptN span{position:absolute;left:var(--x);top:var(--y);translate:-50% -60%;transform-origin:50% 100%;animation:ptN 2.6s var(--d) infinite alternate ease-in-out}@keyframes ptN{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-7px)}}.ptC{translate:-50% -91%}.fl0{animation:ptF .35s infinite alternate}@keyframes ptF{to{opacity:.65}}
+.ptP{top:-14px;width:8px;height:13px;border-radius:2px;z-index:4;animation:ptP 3s linear both}@keyframes ptP{to{transform:translate(var(--x),720px) rotate(900deg);opacity:.2}}
+.ptL{inset:0;opacity:0;transition:opacity .8s}.ptL.disco{opacity:.5;background:radial-gradient(42% 26% at 25% 45%,#ff4f93,transparent 70%),radial-gradient(42% 26% at 78% 60%,#3fd0c0,transparent 70%);mix-blend-mode:screen}.ptL.warm{opacity:.42;background:radial-gradient(60% 40% at 52% 68%,#ffb347,transparent 72%);mix-blend-mode:screen}.ptL.rose{opacity:.45;background:radial-gradient(55% 40% at 52% 66%,#ff7fa8,transparent 72%);mix-blend-mode:screen}
+#sg .ptT img{width:100%}.ptT{position:absolute;z-index:962;width:44px;height:44px;pointer-events:none;animation:ptT .85s cubic-bezier(.3,.6,.6,1) both}@keyframes ptT{70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(420deg) scale(.6);opacity:0}}#sg .ptG{top:auto!important;bottom:84px;min-height:52px!important;font-size:22px!important;animation:hot .6s infinite alternate}
+@media (prefers-reduced-motion:reduce){.ptP{display:none}.ptN span{animation:none}}
 </style>
 <script src="build.js"></script>
 <script src="rules.js"></script>
@@ -320,6 +326,7 @@ input[type=checkbox]{width:27px;height:27px;accent-color:#ffb35c}select{min-heig
 <script src="tale.js"></script>
 <script src="mind.js"></script>
 <script src="fate.js"></script>
+<script src="party.js"></script>
 <script src="life.js"></script>
 <script src="show.js"></script>
 <script src="shift.js"></script>
