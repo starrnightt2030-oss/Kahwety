@@ -14,5 +14,7 @@ NIGHTS.forEach((n, i) => n.l.forEach(([k, t], j) => { if (!REC.includes(String(i
 Q.night.forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.visit).forEach(r => r.forEach(([k, t]) => add(k, t))); Object.values(Q.shop).forEach(t => add('waiter', t));
 for (const k in VO.MIND) VO.MIND[k].forEach((t, i) => { const w = VO.MINDW[k]; add(typeof w === 'function' ? w(i) : w, t); });
 const NEW0 = {}; for (const k in out) NEW0[k] = out[k].length; for (const k in VO.FATE) add(...VO.FATE[k]);
+/* حوارات محافظات القوالب (من الجيزة): بتتبني من govs.js، وبتتضاف في الآخر */
+const ctx = {}; ctx.window = ctx; require('vm').runInNewContext(['nights.js', 'govs.js'].map(f => fs.readFileSync(G + f, 'utf8')).join('\n;') + '\n;globalThis.ALLN = NIGHTS;', ctx); for (let i = NIGHTS.length; i < ctx.ALLN.length; i++) ctx.ALLN[i].l.forEach(([k, t]) => add(k, t));
 fs.writeFileSync(G + 'lines.js', '// متولّد من tool/gen_lines.js. الملف: a/l_الشخصية_001.mp3 حسب ترتيب الجملة هنا\nconst LINES = ' + JSON.stringify(out, null, 1) + ";\nif (typeof module !== 'undefined') module.exports = LINES;\n");
 let t = 0; for (const k in out) { t += out[k].length; console.log(k, out[k].length, out[k].join('').length); } console.log('all', t);
