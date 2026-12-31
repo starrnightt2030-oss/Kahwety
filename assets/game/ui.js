@@ -23,7 +23,9 @@ const PPL = { waiter: 'زيكا', miser: 'عم قرني', coal: 'عم صابر',
 const face = k => `a/f_${k}.jpg`, pickOne = a => a[Math.floor(Math.random() * a.length)];
 function bubble(t, ms = 1700) { document.querySelectorAll('.bubble').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'bubble'; d.textContent = t; $('play').append(d); d.style.top = ($('felt').offsetTop + 10) + 'px'; setTimeout(() => d.remove(), ms); }
 const stamp = t => { const d = document.createElement('div'); d.className = 'stamp'; d.textContent = t; $('felt').append(d); setTimeout(() => d.remove(), 1250); };
-const modal = h => { $('modal').classList.remove('bot'); $('mbox').innerHTML = h; $('modal').classList.add('show'); const b = $('mbox').querySelector('button'); b && b.focus({ preventScroll: true }); }, shut = () => $('modal').classList.remove('show', 'bot');
+let mdT = 0; /* دوستين ورا بعض: التانية ماتعملش حاجة بعد ما الشاشة تقفل أو تتغير */
+$('mbox').addEventListener('click', e => { if (!$('modal').classList.contains('show') || performance.now() - mdT < 160) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+const modal = h => { mdT = performance.now(); $('modal').classList.remove('bot'); $('mbox').innerHTML = h; $('modal').classList.add('show'); const b = $('mbox').querySelector('button'); b && b.focus({ preventScroll: true }); }, shut = () => $('modal').classList.remove('show', 'bot');
 function seats(list) { $('seats').innerHTML = list.map(p => `<div class="seat ${p.on ? 'on' : ''}"><img src="${face(p.k)}" alt=""><span><b>${p.n}</b><small>${p.sub || ''}</small></span><span class="sc">${p.sc ?? ''}</span></div>`).join(''); }
 const act = h => { $('act').innerHTML = h; }, say = t => act(`<p id="say">${t}</p>`);
 
