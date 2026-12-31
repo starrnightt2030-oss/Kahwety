@@ -82,7 +82,7 @@ const Shift = {
     if (k === 'cat' && !ok) { const o = s.tray.pop(), c = o && s.seats.map(x => x.c).find(c => c && c.id === o.id); if (c) s.q.push({ id: c.id, item: c.item, items: c.items.slice(), star: c.star }); } if (k === 'drum') s.drum += ok; s.ev = null;
   },
   step(s, dt) {
-    if (s.over) return; s.t += dt; s.fast = Math.max(0, s.fast - dt); s.big = Math.max(0, s.big - dt); const closing = s.t >= s.dur;
+    if (s.over) return; if (!s.open && (s.t > 0 || s.seats.some(x => x.c && x.c.st !== 'walk'))) s.open = 1; if (s.open) s.t += dt; /* الوقت بيبدأ مع أول زبون يقعد */ s.fast = Math.max(0, s.fast - dt); s.big = Math.max(0, s.big - dt); const closing = s.t >= s.dur;
     s.spawn -= dt; if (!closing && s.spawn <= 0) { const free = s.seats.filter(x => !x.c); if (free.length) arrive(s, pick(s, free)); const f = s.t / s.dur, rush = s.cfg.rush !== 0 && ((f > .3 && f < .46) || (f > .7 && f < .84)); if (rush && !s.rushOn) say(s, 'rush', {}); s.rushOn = rush; s.spawn = (s.cfg.gap || 4.6) * (.75 + s.rnd() * .5) * (s.t < 6 ? .6 : !s.cfg.rush ? 1.1 : rush ? .62 : 1.3); }
     if (!s.ev && s.evs.length && s.t >= s.evs[0].at && !closing) { s.ev = { ...s.evs.shift() }; s.ev.left = { ball: 5.5, cat: 6 }[s.ev.k] || 99; say(s, 'event', { e: s.ev }); }
     if (s.ev && s.ev.left < 90) { s.ev.left -= dt; if (s.ev.left <= 0) { const k = s.ev.k; say(s, 'miss', { e: k }); Shift.event(s, k, false); } }
