@@ -1,7 +1,7 @@
 // الحكايات اللي بتكمّل، وزعيم كل محافظة، والمواسم، وأيام الطوارئ
 {
 const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg, R = Math.random, rnd = a => a[Math.floor(R() * a.length)];
-const L = cfg.tale = Object.assign({ i: 0, ep: 0, t: 0, done: [], sh: {}, emg: 0 }, cfg.tale), X = VO.TALE, B = VO.ZAIM; let k = null, S = null, race = null;
+const L = cfg.tale = Object.assign({ i: 0, ep: 0, t: 0, done: [], sh: {}, emg: 0 }, cfg.tale), X = VO.TALE, B = VO.ZAIM; if (!(L.ep >= 0 && L.ep < 5)) L.ep = 4; let k = null, S = null, race = null;
 /* ===== الحكايات: كل حكاية 5 حلقات. كل حلقة: مين بيتكلم، الكلام، والاختيارات [الزرار، الثقة، رد رقم كام، تمن] ===== */
 const TALES = [
   { n: 'الجواب اللي من غير اسم', w: 'n4', e: [
@@ -19,7 +19,7 @@ const TALES = [
 ];
 const cur = () => TALES[L.i % TALES.length], tellOn = n => n >= 5 && n % 3 === 2 && n % 12 !== 11 && (L.i < TALES.length || L.ep > 0);
 function tell(kit) {
-  k = kit; const A = cur(), e = A.e[L.ep], w = e[0], say = X[w][e[1]], ttl = `${A.n}، الحلقة ${L.ep + 1}`; const next = t => { L.t += t; L.ep++; };
+  k = kit; const A = cur(), e = A.e[L.ep], w = e[0], say = X[w][e[1]], ttl = `${A.n}، الحلقة ${L.ep + 1}`; let once = 0; const next = t => { if (once++) return; L.t += t; L.ep = Math.min(4, L.ep + 1); };
   if (e[2]) return k.talk(w, ttl, say, e[2].map(([b, t, r]) => [b, () => { next(t); setTimeout(() => k.bye(w, ttl, X[w][r], L.ep === 4 ? 'الحلقة الجاية هي الأخيرة' : 'الحكاية ليها بقية.. بعد كام ليلة'), 30); return true; }]));
   const good = L.t >= 6, [w2, r2] = e[3][good ? 0 : 1], v = good ? 250 : 120; k.talk(w, ttl, say, [['كمّل، سامعينك', () => { L.done.push([A.n, good ? 1 : 0]); L.i++; L.ep = 0; L.t = 0; k.cash(v); cfg.rep += good ? 12 : 5; T.snd('win'); setTimeout(() => k.bye(w2, 'نهاية الحكاية', X[w2][r2], `${good ? 'نهاية من القلب' : 'خلصت على خير'}: ${v} ج، وسمعة +${good ? 12 : 5}`), 30); return true; }]]);
 }
