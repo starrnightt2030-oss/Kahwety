@@ -4,8 +4,27 @@
 #mbox>.btn:only-of-type{position:sticky;bottom:-12px;z-index:6;flex:none}
 /* كارت الليلة: «ابدأ الليلة» قدامك على طول، وباقي الاختيارات تحتيه */
 #mbox:has(>.cdS)>#mA{position:sticky;bottom:-12px;z-index:6;flex:none}
-/* الموبايل القصير: كل القائمة باينة، والصورة هي اللي بتصغر */
-@media(max-height:780px){.port #hero{min-height:200px}.port #tiles{padding-top:10px}.port .tile{height:88px;font-size:21px;padding-bottom:12px}.port .tile img{width:60px}.port #plank .tx small{font-size:12.5px}.port #dockH{padding-top:4px}.port #dockH button{min-height:60px}}
+/* القائمة الطولي: الصورة بتاخد الباقي من الشاشة، ولو الكلام كتر بنضغط بالدرجات (fit.js) */
+.port #hero{flex:1 1 0;min-height:250px}
+#lobby>:not(#hero):not(#frt){flex:none}
+.port.ft1 #hero{min-height:206px}.port.ft1 #tiles{padding-top:10px}.port.ft1 .tile{height:88px;font-size:21px;padding-bottom:12px}.port.ft1 .tile img{width:60px}.port.ft1 #dockH{padding-top:4px}.port.ft1 #dockH button{min-height:60px}
+.port.hs #tThm{top:66px;left:75px}.port.ft1 :is(#tRad,#tDay,#tThm){scale:.84;transform-origin:left top}.port.ft1 #tDay{top:116px}.port.ft1 #tThm{left:66px}
+.ft2 .acV{display:none}.port.ft2 #tOn{padding-top:5px}.port.ft2 #tOn button{height:42px;font-size:21px}.port.ft2 .tile{height:74px;font-size:19px;padding-bottom:8px}.port.ft2 .tile img{width:50px;top:-10px}.port.ft2 #plank{height:80px}
+.port.ft3 #dockH img{width:36px;height:36px}.port.ft3 #dockH .mid img{width:44px;height:44px}.port.ft3 #dockH .mid{margin-top:-22px}.port.ft3 #dockH button{min-height:50px}.port.ft3 #ecoA{padding-block:4px 3px}.port.ft3 #hero{min-height:180px}
+.ft3 #lobby>:is(#plank,#ecoS,#ecoA,#tOn,#tiles,#dockH){zoom:var(--lz,1)}
+/* اسم المكان الطويل: سطرين جوه اللوح */
+#plank .tx{min-width:0;padding-inline:2px}#plank.w2 .tx b{font-size:23px;line-height:1}#plank.w2 .tx small{font-size:12.5px;line-height:1.22}#plank.w2>#tGo{width:37%}#plank.w2>img{width:64px;margin-inline-end:2px}
+#hTop .pl.lg b{font-size:17px!important}
+/* كروت الأخبار: كل كارت باين كامل، اتنين في الصفحة، والنقط بتقول فيه كمان */
+#lobby #ecoA{gap:12px;overflow-y:hidden;min-height:max-content;scroll-snap-type:x mandatory;padding-inline:12px;scroll-padding-inline:12px}#ecoA button{flex:1 0 calc(50% - 6px);width:calc(50% - 6px);min-width:0;scroll-snap-align:start;padding-inline:8px 8px;gap:6px}#ecoA button:only-child{width:100%}#ecoA span{flex:1;min-width:0;max-width:none;overflow-wrap:anywhere}#ecoA img{flex:none}
+#ecoD{display:flex;justify-content:center;gap:5px;height:7px}#ecoD[hidden]{display:none}#ecoD i{width:6px;height:6px;border-radius:50%;background:rgba(255,240,210,.35)}#ecoD i.on{background:#ffd97a}
+.acH,.acN{flex-wrap:wrap}.acH{gap:0 7px}.acN{gap:0 8px}
+/* الصفوف اللي بتتسحب بالعرض: طرفها بيدوب طول ما فيه كمان، فمايبانش كلام مقطوع */
+@property --fl{syntax:'<length>';inherits:false;initial-value:0px}
+@keyframes edg{0%,85%{--fl:44px}100%{--fl:0px}}
+:is(#lfT,.foL,.syL,.dkT,.cuW,.onS,.opB){mask-image:linear-gradient(to right,transparent,#000 var(--fl));animation:edg linear both;animation-timeline:scroll(self inline)}
+.port #evT{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.port #evT button{min-height:40px}
+#mbox .seg button{font-size:14px;padding-inline:4px}
 /* التابلت الطولي: الكروت مابتتمطش */
 .port .box{max-width:560px}
 
@@ -19,12 +38,13 @@
 .land .gH{padding:8px 14px 10px}.land .rays{height:92px}.land .rays img{width:84px}.land .gH>b{font-size:38px}.land .gH p{margin:5px 0}.land .gH .btn{min-height:46px;font-size:23px}
 
 /* القائمة: القهوة على الشمال، والكروت عمود على اليمين */
-.land #lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;align-content:stretch}
-.land #hero{grid-column:2;grid-row:1/-1;min-height:0;height:100%}
-.land #lobby>:not(#hero):not(#frt){grid-column:1}
+.land #hero{position:absolute;left:0;top:0;bottom:0;width:48%;min-height:0}
+.land #lobby>:not(#hero):not(#frt){margin-left:48%!important}.land #lobby>:is(#plank,#ecoS){margin-left:calc(48% + 8px)!important}
+.land.ft1 #plank{height:64px;margin-block:7px 4px}.land.ft1 #tGo{height:52px;font-size:28px}.land.ft1 #dockH button{min-height:46px}.land.ft1 #dockH img{width:28px;height:28px}.land.ft1 #tOn{padding-top:4px}.land.ft1 #tOn button{height:36px}.land.ft1 #ecoA img{width:24px;height:24px}
+.land.ft3 #ecoA span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.land.ft3 #plank.w2 .tx b{font-size:20px}
 .land #plank{margin:10px 8px 6px;height:76px}.land #plank>img{width:60px}.land #plank .tx b{font-size:25px}.land #tGo{height:60px;font-size:32px}
 .land #ecoS{margin:0 8px 2px}.land #ecoA{padding:4px 8px 3px}.land #ecoA button{min-height:42px}.land #ecoA img{width:30px;height:30px}
-.land #tiles{padding:5px 8px 4px;align-items:center;gap:8px}.land .tile{flex-direction:row;align-items:center;justify-content:center;gap:4px;height:clamp(48px,100%,84px);font-size:18px;padding:0 4px 4px}.land .tile img{position:relative;inset:auto;margin:0;width:38px;height:38px;object-fit:contain;translate:none;transform:none}
+.land #lobby>#tiles{flex:1 1 0!important;min-height:53px}.land #tiles{padding:5px 8px 4px;align-items:center;gap:8px}.land .tile{flex-direction:row;align-items:center;justify-content:center;gap:4px;height:clamp(48px,100%,84px);font-size:18px;padding:0 4px 4px}.land .tile img{position:relative;inset:auto;margin:0;width:38px;height:38px;object-fit:contain;translate:none;transform:none}
 .land #dockH{padding:3px 8px 5px;border-radius:16px 16px 0 0}.land #dockH button{min-height:54px;font-size:16px}.land #dockH img{width:34px;height:34px}.land #dockH .mid{margin-top:0}
 
 /* الوردية: القهوة مالية الشاشة، والزراير عمود عند الإبهام اليمين */
@@ -33,7 +53,7 @@
 .land #pow{position:absolute;z-index:970;right:8px;bottom:8px;width:104px;grid-template-columns:1fr;gap:7px}.land #pow button{min-height:50px}
 .land #hint{position:absolute;z-index:969;left:50%;translate:-50% 0;bottom:6px;max-width:calc(100% - 250px);padding:3px 16px;border-radius:12px;background:rgba(18,48,50,.82);font-size:13px}.land #hint:empty{display:none}
 .land #qst{bottom:36px}.land #endB{top:66px}.land #phn{top:64px}
-.land .hdB{right:122px;bottom:10px}.land .drB{left:8px!important;right:auto!important;bottom:10px}
+.land .hdB{right:122px;bottom:42px}.land .drB{left:8px!important;right:auto!important;bottom:10px}
 .land #sg>.nwB,.land #sg>.btB,.land #sg>.mnB{top:64px!important}
 .land #cash{left:50%;right:auto;translate:-50% 0;width:min(620px,calc(100% - 20px))}.land #cash.bad{animation:none;outline:4px solid #ff5f5f}
 .land #cash .cH{height:92px}.land #cash .cH>img{height:86px;margin:6px 0 0}.land #cash .nt{grid-template-columns:repeat(6,1fr)!important;padding:8px 10px 10px}.land .cR{padding:5px 12px}.land .cG{margin-top:5px}
@@ -75,3 +95,4 @@
 .land .s1 #endB{top:226px;left:8px;translate:none}
 /* وقت اللقطات السينمائية: الشاشة للمشهد بس */
 .land #app:has(#sg.cin) #dock *{visibility:hidden}
+.port .scr>.hd h2{font-size:25px;white-space:nowrap}
