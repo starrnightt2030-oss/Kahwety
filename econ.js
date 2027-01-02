@@ -67,7 +67,10 @@ const GEAR = [
   ['lantern', 'النور الاحتياطي', 'القهوة تنوّر لما الكهربا تقطع', [240, 5500], ['فوانيس نحاس', 'مولد كهربا'], [0, 32]],
   ['grill', 'شواية فحم', 'بتفتح المشويات في المنيو', [2500, 7000, 16000], ['شواية صغيرة', 'شواية كبيرة', 'شواية وفرن'], [18, 50, 95]],
   ['disp', 'الفاترينة', 'تسالي وحلويات زيادة في المنيو', [1200, 4500, 11000], ['فاترينة تسالي', 'فاترينة ساقعة', 'فاترينة حلواني'], [12, 40, 80]]
-], NIGHT = [[250, 0], [500, 3], [950, 8], [1500, 15], [3300, 26], [5000, 40], [8600, 60], [14500, 95], [1e9, 140]], G = k => GEAR.find(x => x[0] === k), late = (k, l) => { const g = G(k); if (!g || g[3][l] === undefined) return 0; return g[5] ? g[5][l] || 0 : NIGHT.find(x => g[3][l] <= x[0])[1]; };
+], NIGHT = [[250, 0], [500, 3], [950, 8], [1500, 15], [3300, 26], [5000, 40], [8600, 60], [14500, 95], [1e9, 140]], G = k => GEAR.find(x => x[0] === k), late = (k, l) => { const g = G(k); if (!g || g[3][l] === undefined) return 0; return g[5] ? g[5][l] || 0 : NIGHT.find(x => g.raw[l] <= x[0])[1]; };
+/* التجهيزات الكبيرة غالية بجد: البداية زي ما هي، ومن الدرجات المتوسطة الفلوس لازم تتحوّش. ليلة كل درجة محسوبة بالتمن الأصلي */
+const UPX = +(typeof process !== 'undefined' && process.env && process.env.UPX || 1.15), dear = v => v < 1000 ? v : r5(v * (1 + (UPX - 1) * Math.min(1, (v - 1000) / 5000)));
+GEAR.forEach(g => { g.raw = g[3]; g[3] = g[3].map(dear); }); for (const s in SLOTS) SLOTS[s][1].forEach(o => { o[2] = dear(o[2]); }); for (const k in DECOR) DECOR[k][2] = dear(DECOR[k][2]);
 /* الدرجات العالية بتفيد أقل شوية من الأولى */
 const eff = (l, n, a, b) => a * Math.min(l, n) + b * Math.max(0, l - n);
 /* ===== المشروبات: بتفتح واحدة واحدة على طول الطريق. [الصنف، الليلة، محتاج، درجة] ===== */
@@ -86,8 +89,10 @@ const unit = (E, k, cheap) => ING[k][1] * STAGES[E.stage].px * ((E.mk || {})[k] 
 const WAGE = { zika: ['زيكا', 'الجرسون', 38], saber: ['عم صابر', 'معلم الشيشة', 26], samir: ['سمير', 'جرسون تاني', 36], bol: ['بلبل', 'صبي الشيشة', 21], dahab: ['عم دهب', 'الكاشير', 34] };
 const base = (E, lv) => (1 + Math.min(lv, 40) * .035 + Math.max(0, lv - 40) * .0035) * STAGES[E.stage].px, wage = (E, k, lv, l = 1) => Math.round(WAGE[k][2] * base(E, lv) * (1 + .16 * (l - 1)) * (1 + .12 * ((E.raise || {})[k] || 0)));
 const devices = up => (up.screen || 0) * 1.6 + (up.ceil || 0) * 1.4 + (up.frg || 0) * 1.3 + (up.disp || 0) * 1.2 + (up.till || 0) * .4 + (up.grind || 0) * .4 + (up.cam || 0) * .3;
-const bills = (E, lv, up, served, sales) => { const b = base(E, lv); return { elec: Math.round(b * (11 + 1.8 * devices(up))), water: Math.round(b * (3 + .09 * served)), gas: Math.round(b * (5 + 1.7 * (up.stove || 0) + 4 * (up.grill || 0) + .06 * served)), tax: Math.round(sales * .04) }; }, rent = (E, lv) => r5(440 * base(E, lv) * (1 + .1 * E.stage));
-const BILL = { rent: ['الإيجار', 'ic_shop'], wage: ['قبض العمال', 'ic_tray'], elec: ['الكهربا', 'ic_bolt'], water: ['المياه', 'pr_drop'], gas: ['الغاز', 'pr_gas'], tax: ['الضرايب', 'ic_book'], gam: ['قسط الجمعية', 'ic_coin'], debt: ['سداد سلفتك', 'ic_coin'], fix: ['صيانة الديكور', 'ic_gear'] };
+/* الشريحة بتعلى مع القهوة، والعدة والديكور محتاجين صيانة على قد تمنهم */
+const TAX = [.04, .05, .06, .075, .09, .1, .11, .12, .13], taxR = E => TAX[E.stage || 0], gearWorth = up => GEAR.reduce((a, g) => a + g[3].slice(0, up[g[0]] || 0).reduce((x, y) => x + y, 0), 0);
+const bills = (E, lv, up, served, sales) => { const b = base(E, lv); return { elec: Math.round(b * (11 + 1.8 * devices(up))), water: Math.round(b * (3 + .09 * served)), gas: Math.round(b * (5 + 1.7 * (up.stove || 0) + 4 * (up.grill || 0) + .06 * served)), tax: Math.round(sales * taxR(E)) }; }, rent = (E, lv) => r5(440 * base(E, lv) * (1 + .13 * E.stage));
+const BILL = { rent: ['الإيجار', 'ic_shop'], wage: ['قبض العمال', 'ic_tray'], elec: ['الكهربا', 'ic_bolt'], water: ['المياه', 'pr_drop'], gas: ['الغاز', 'pr_gas'], tax: ['الضرايب', 'ic_book'], gam: ['قسط الجمعية', 'ic_coin'], debt: ['سداد سلفتك', 'ic_coin'], fix: ['صيانة الديكور والعدة', 'ic_gear'] };
 /* ===== تأثير كل ده على الليلة ===== */
 function tune(c, E, o) { // o = { up, dec, rep, n, crew }
   const u = o.up, d = k => o.dec[k] ? 1 : 0, w = 1 - .45 * Math.min(1, (E.wear || 0) / 100), st = style(E, o.dec) * w, want = STAGES[E.stage].sty + 4, s = Math.min(1.6, st / (want + 26)), S = setOf(E), L = E.late || {}, B = E.br || {}, wk = k => (L[k] ? L[k].w || 1 : 0);
@@ -95,12 +100,12 @@ function tune(c, E, o) { // o = { up, dec, rep, n, crew }
   c.pat = (c.pat || 1) * (1 + .04 * d('plant') + .04 * d('rug') + .08 * d('fount') + .02 * d('clock') + .05 * d('books') + .04 * d('art') + .05 * d('msh') + .06 * d('aqua') + (B.ceil ? 0 : eff(u.ceil || 0, 3, .07, .04)) + .06 * s + (S.on && S.k === 'b' ? .02 * S.n : S.on && S.k === 'n' ? .011 * S.n : 0));
   c.tip = (c.tip || 1) * (1 + .05 * d('lights') + .07 * d('gram') + .03 * d('mirror') + .04 * d('oud') + .04 * d('mus') + .1 * d('piano') + eff(u.till || 0, 3, .12, .06) + .04 * (u.cup || 0) + .16 * s + (S.on && S.k === 'r' ? .035 * S.n : S.on && 'nm'.includes(S.k) ? .016 * S.n : 0));
   c.gap *= 1 - .04 * d('lamp') - .05 * d('sign') - .06 * d('arch') - (B.screen ? 0 : eff(u.screen || 0, 2, .06, .025)) - .06 * s - (S.on && S.k === 'y' ? .012 * S.n : S.on && S.k === 'm' ? .006 * S.n : 0); c.again = .35 + eff(u.cush || 0, 3, .13, .05);
-  const pf = pfOf(c.menu), x = pf - tol(E, o.dec, o.rep); c.pf = pf; c.over = x; if (x > 0) { c.gap *= 1 + x * 2.4; c.tip *= Math.max(.4, 1 - x * 1.6); c.pat *= 1 - Math.min(.2, x * .5); } else c.gap *= 1 - Math.min(.08, -x * .35);
+  const K$ = globalThis.__cash, pf = pfOf(c.menu), x = pf - tol(E, o.dec, o.rep) - (K$ ? K$.tolAdj(o.n || 0, style(E, o.dec)) : 0); c.pf = pf; c.over = x; if (x > 0) { c.gap *= 1 + x * 2.4; c.tip *= Math.max(.4, 1 - x * 1.6); c.pat *= 1 - Math.min(.2, x * .5); } else c.gap *= 1 - Math.min(.08, -x * .35);
   if (wk('elec')) { c.pat *= wk('elec') > 1 ? .84 : .93; c.tip *= .9; c.dim = 1; } if (wk('water')) { c.prep *= wk('water') > 1 ? 1.35 : 1.15; } if (wk('gas')) c.fire = Math.max(-(u.stove || 0), (c.fire || 0) - wk('gas')); if (wk('wage')) { c.speed = (c.speed || 0) - .1 * Math.min(3, wk('wage')); c.prep *= 1.06; }
-  if (B.stove) c.fire = Math.max(-(u.stove || 0), (c.fire || 0) - 1); if (B.till) c.tip *= .85; if (B.frg) c.warm = 1; return c;
+  if (B.stove) c.fire = Math.max(-(u.stove || 0), (c.fire || 0) - 1); if (B.till) c.tip *= .85; if (B.frg) c.warm = 1; if (K$) K$.tune(c, o.n || 0, style(E, o.dec)); if (globalThis.__need) globalThis.__need.tune(c, o.n, u, Econ); return c;
 }
 /* خامات الليلة: كل صنف بياخد من المخزن أول ما يتطلب */
 const EST = (E, menu, n, use) => { const o = {}; for (const k in ING) { const m = menu.filter(x => OF(x) === k); o[k] = m.length ? Math.max(use && use[k] || 0, Math.ceil(n * m.reduce((a, x) => a + need(x), 0) / menu.length * 1.15)) : 0; } return o; };
-const Econ = { STAGES, stageAt, SLOTS, opt, COLORS, colPx, FREE, free, has, lookOf, DECOR, SETN, STYLES, styleNeed, styleOn, setOf, style, worth, GEAR, G, late, eff, DRK, KIND, kindOf, PR, reprice, tol, pfOf, ING, OF, need, capOf, SPOIL, unit, WAGE, wage, base, bills, rent, BILL, tune, EST, r5, sum };
+const Econ = { STAGES, stageAt, SLOTS, opt, COLORS, colPx, FREE, free, has, lookOf, DECOR, SETN, STYLES, styleNeed, styleOn, setOf, style, worth, GEAR, G, late, eff, DRK, KIND, kindOf, PR, reprice, tol, pfOf, ING, OF, need, capOf, SPOIL, unit, WAGE, wage, base, bills, taxR, gearWorth, rent, BILL, tune, EST, r5, sum };
 if (typeof module !== 'undefined') module.exports = Econ; else root.Econ = Econ;
 })(this);

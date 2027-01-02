@@ -53,16 +53,17 @@ const Dom = {
     else { const a = mv.e === 'U' ? s.up : s.dn, v = a.length ? a[a.length - 1][1] : s.main[s.sp][0]; a.push(face(v, true)); }
     let gain = 0;
     if (s.mode === 'am') { const k = Dom.open(s); if (k && k % 5 === 0) { gain = k; s.score[p % 2] += k; } }
-    if (!s.hands[p].length) Dom.finish(s, p, false); else s.turn = (p + 1) % s.n;
+    if (!s.hands[p].length) Dom.finish(s, p, false); else if (Dom.dead(s)) Dom.close(s); else s.turn = (p + 1) % s.n;
     return { gain, tile: t };
   },
-  draw(s) { const t = s.stock.pop(); s.hands[s.turn].push(t); return t; },
+  /* القفلة: الرقم اللي على الأطراف نزل كله، فمفيش حتة برّه تركب، لا في إيد حد ولا في السوق. محدش يسحب، والعدّ على طول */
+  dead(s) { if (!s.main.length) return false; const e = Dom.ends(s).map(x => x.v), no = t => !e.includes(t[0]) && !e.includes(t[1]); return s.stock.every(no) && s.hands.every(h => h.every(no)); },
+  close(s) { const pips = s.hands.map(h => sum(h.flat())), m = Math.min(...pips), w = pips.indexOf(m); Dom.finish(s, pips.some((x, i) => x === m && i % 2 !== w % 2) ? -1 : w, true); },
+  /* اللي بيسحب بان إنه مامعاهوش الأطراف دي */
+  draw(s) { const t = s.stock.pop(); s.lacks[s.turn] = Dom.ends(s).map(e => e.v); s.hands[s.turn].push(t); return t; },
   pass(s) {
     s.lacks[s.turn].push(...Dom.ends(s).map(e => e.v)); s.passes++; s.turn = (s.turn + 1) % s.n;
-    if (s.passes >= s.n) { // قفلة
-      const pips = s.hands.map(h => sum(h.flat())), m = Math.min(...pips), w = pips.findIndex(x => x === m);
-      const tie = pips.some((x, i) => x === m && i % 2 !== w % 2); Dom.finish(s, tie ? -1 : w, true);
-    }
+    if (s.passes >= s.n) Dom.close(s);
   },
   finish(s, w, blocked) {
     const pips = s.hands.map(h => sum(h.flat())); let pts = 0;
@@ -71,15 +72,32 @@ const Dom = {
   },
   winner(s) { const [a, b] = s.score; return Math.max(a, b) >= Dom.target && a !== b ? (a > b ? 0 : 1) : -1; },
   /* المعلم: بيتخيل ورق الباقيين من غير ما يبص عليه (حسب اللي نزل واللي عدّوا فيه)، ويكمّل الدور عشرات المرات، ويختار اللي بيكسب أكتر */
-  think(s, ms = 220) {
+  think(s, ms = 220, most = 400) {
     const p = s.turn, mv = Dom.legal(s); if (mv.length < 2) return mv[0] || null; if (!s.main.length) return Dom.ai(s);
     const base = { ...s, score: s.score.slice() }, sizes = s.hands.map(h => h.length), sc = mv.map(() => 0), pool = s.hands.flatMap((h, i) => i === p ? [] : h).concat(s.stock), t0 = Date.now(); let k = 0;
     const world = () => { for (let q = 0; q < 12; q++) { const d = shuffle(pool.slice()), hs = s.hands.map((h, i) => i === p ? h.map(t => t.slice()) : []); let ok = true; const order = sizes.map((_, i) => i).filter(i => i !== p).sort((a, b) => s.lacks[b].length - s.lacks[a].length); for (const i of order) { for (let j = d.length - 1; j >= 0 && hs[i].length < sizes[i]; j--) if (q > 9 || !d[j].some(v => s.lacks[i].includes(v))) hs[i].push(d.splice(j, 1)[0].slice()); if (hs[i].length < sizes[i]) ok = false; } if (ok) return { hs, d }; } return null; };
-    while (k < 400 && (k < 12 || Date.now() - t0 < ms)) { const w = world(); if (!w) return Dom.ai(s); k++;
+    while (k < most && (k < 12 || Date.now() - t0 < ms)) { const w = world(); if (!w) return Dom.ai(s); k++;
       mv.forEach((m, i) => { const c = { ...base, hands: w.hs.map(h => h.slice()), stock: w.d.slice(), main: s.main.slice(), up: s.up.slice(), dn: s.dn.slice(), score: s.score.slice(), lacks: s.lacks.map(l => l.slice()), must: null, done: null }; Dom.play(c, m); let g = 0;
         while (!c.done && g++ < 120) { const L = Dom.legal(c); if (!L.length) { if (c.stock.length) { Dom.draw(c); continue; } Dom.pass(c); continue; } let b = L[0], bv = -1; for (const x of L) { const t = c.hands[c.turn][x.i], v = t[0] + t[1] + (t[0] === t[1] ? 5 : 0) + Math.random() * 6; if (v > bv) { bv = v; b = x; } } Dom.play(c, b); }
         sc[i] += (c.score[p % 2] - s.score[p % 2]) - (c.score[1 - p % 2] - s.score[1 - p % 2]) + (c.done && c.done.w >= 0 ? (c.done.w % 2 === p % 2 ? 12 : -12) : 0); }); }
     return mv[sc.indexOf(Math.max(...sc))];
+  },
+  /* السوق خلص واللعب راس لراس: ورق الخصم بقى معروف بالعقل، فبيتحسب الدور لآخره بالظبط */
+  solve(s, cap = 60000) {
+    if (s.n !== 2 || s.stock.length || s.mode !== 'bal' || !s.main.length) return null; const me = s.turn, H = s.hands, P = H.map(h => h.map(t => t[0] + t[1])), all = P.map(sum), memo = new Map(); let cnt = 0;
+    const go = (L, R, a, b, p, was) => { // أحسن فرق نقط لصاحب الدور. a ورق اللي عليه الدور، b ورق التاني
+      const k = (((L * 7 + R) * 4 + p * 2 + was) * 16384 + a) * 16384 + b; if (memo.has(k)) return memo.get(k); if (++cnt > cap) return NaN; let best = -1e9; const h = H[p], left = (q, m) => { let t = 0; for (let i = 0; i < H[q].length; i++) if (m >> i & 1) t += P[q][i]; return t; };
+      for (let i = 0; i < h.length; i++) { if (!(a >> i & 1)) continue; const [x, y] = h[i], na = a & ~(1 << i), O = []; if (x === L) O.push([y, R]); else if (y === L) O.push([x, R]); if (L !== R) { if (x === R) O.push([L, y]); else if (y === R) O.push([L, x]); } for (const [l, r] of O) { const v = na ? -go(l, r, b, na, 1 - p, 0) : left(1 - p, b); if (v !== v) return NaN; if (v > best) best = v; } }
+      if (best === -1e9) { if (was) { const m = left(p, a), o = left(1 - p, b); best = m === o ? 0 : m < o ? o : -m; } else { best = -go(L, R, b, a, 1 - p, 1); if (best !== best) return NaN; } } memo.set(k, best); return best;
+    };
+    if (H[0].length > 14 || H[1].length > 14) return null; const full = H.map(h => (1 << h.length) - 1), L = s.main[0][0], R = s.main[s.main.length - 1][1]; let pick = null, bv = -1e9;
+    for (const m of Dom.legal(s)) { const t = H[me][m.i], na = full[me] & ~(1 << m.i), l = m.e === 'L' ? (t[1] === L ? t[0] : t[1]) : L, r = m.e === 'R' ? (t[0] === R ? t[1] : t[0]) : R, v = na ? -go(l, r, full[1 - me], na, 1 - me, 0) : all[1 - me]; if (v !== v) return null; if (v > bv) { bv = v; pick = m; } } return pick;
+  },
+  /* 1 مبتدئ، 2 هاوي، 3 شاطر، 4 حريف، 5 أسطورة */
+  pick(s, lv = 3) {
+    const mv = Dom.legal(s); if (mv.length < 2) return mv[0] || null; /* المبتدئ بيمسك التقيل والدوبلات لحد ما تتحسب عليه */
+    if (lv < 3) { let b = null, bv = -1e9; for (const m of mv) { const t = s.hands[s.turn][m.i], w = t[0] + t[1] + (t[0] === t[1] ? 3 : 0), v = (lv < 2 ? -w : w) + Math.random() * (lv < 2 ? 9 : 10); if (v > bv) { bv = v; b = m; } } return b; }
+    if (lv < 4) return Dom.ai(s); return (lv > 4 && Dom.solve(s)) || Dom.think(s, lv > 4 ? 420 : 90, lv > 4 ? 500 : 45);
   },
   ai(s) {
     const p = s.turn, mv = Dom.legal(s); if (!mv.length) return null; let best = null, bv = -1e9;
@@ -155,33 +173,38 @@ const Taw = {
     const c = s.turn; if (s.off[c] < 15) return false; const o = opp(c), k = c === 'w' ? 0 : 1, mars = s.mode !== '31' && s.off[o] === 0;
     const pts = s.mode === '31' ? 15 - s.off[o] : mars ? 2 : 1; s.score[k] += pts; s.done = { w: k, pts, mars, match: s.score[k] >= Taw.target(s.mode) ? k : -1 }; return true;
   },
-  value(s, c) {
-    const o = opp(c); let v = 0, pc = 25 * s.bar[c], po = 25 * s.bar[o];
+  /* أوزان التقييم: [سباق، خروج، خانة بيتي، خانة وسط، خانة بعيدة، سد، خطر ثابت، خطر بالمسافة، حبس ثابت، حبس بالمسافة، مضروب، تكديس، خانة 4-7]. K1 للعادي، وK2 للحريف متظبطة بآلاف الأدوار */
+  K1: { ada: [.4, 5, 2.6, 1.8, .8, .9, 3, .45, 0, 0, 6, 0, 0], mah: [.4, 5, 2.6, 1.8, .8, .9, 6, .45, 7, .5, 6, 0, 0], 31: [.55, 5, 2.6, 1.8, .8, .9, 0, 0, 0, 0, 6, .5, 0] },
+  K2: {ada: [2.25, 3.77, 0.31, 0.37, 0.43, 0.19, 0.15, 0.76, 0, 0, 0.4, 0.69, 1.94], mah: [0.75, 7, 0.16, 1.59, 0.33, 0.43, 7.22, 0.87, 5.22, 1.71, 1.35, 0.18, 0], 31: [0.57, 43, 2.15, 7.19, 0.13, 0.38, 0, 0, 0, 0, 21.66, 0.52, 0.04]},
+  value(s, c, pro) {
+    const o = opp(c), K = (pro && Taw.K2 || Taw.K1)[s.mode], m31 = s.mode === '31', mah = s.mode === 'mah'; let v = 0, pc = 25 * s.bar[c], po = 25 * s.bar[o];
     for (let i = 1; i < 25; i++) { const q = s.pts[i]; pc += q[c] * rel(c, i); po += q[o] * rel(o, i); }
-    v += (po - pc) * (s.mode === '31' ? .55 : .4) + s.off[c] * 5 - s.off[o] * 5;
-    let run = 0;
+    v += (po - pc) * K[0] + s.off[c] * K[1] - s.off[o] * K[1]; let run = 0;
     for (let i = 1; i < 25; i++) {
-      const q = s.pts[i], r = rel(c, i);
-      const holds = s.mode === '31' ? q[c] > 0 : q[c] > 1 || (q[c] && q.pin === o); run = holds ? run + 1 : 0; if (holds) v += (r <= 6 ? 2.6 : r <= 12 ? 1.8 : .8) + (run > 1 ? run * .9 : 0);
-      if (s.mode === 'mah') { if (q.pin === o) v += 7 + rel(o, i) * .5; if (q.pin === c) v -= 7 + r * .5; }
-      if (s.mode !== '31' && q[c] === 1 && !q.pin) { let shots = 0; for (let j = 1; j < 25; j++) { const g = rel(o, j) - rel(o, i); if (s.pts[j][o] && s.pts[j].pin !== o && g > 0 && g < 12) shots += g < 7 ? 11 + g : 3; } if (s.bar[o]) shots += 6; v -= Math.min(shots, 34) / 36 * (s.mode === 'mah' ? 6 + r * .45 : 3 + (25 - r) * .45); }
-      if (s.mode === '31' && q[c] > 4) v -= (q[c] - 4) * .5;
+      const q = s.pts[i], r = rel(c, i), holds = m31 ? q[c] > 0 : q[c] > 1 || (q[c] && q.pin === o); run = holds ? run + 1 : 0; if (holds) v += (r <= 6 ? K[2] : r <= 12 ? K[3] : K[4]) + (run > 1 ? run * K[5] : 0) + (r > 3 && r < 8 ? K[12] : 0);
+      if (mah) { if (q.pin === o) v += K[8] + rel(o, i) * K[9]; if (q.pin === c) v -= K[8] + r * K[9]; }
+      if (!m31 && q[c] === 1 && !q.pin) { let shots = 0; for (let j = 1; j < 25; j++) { const g = rel(o, j) - rel(o, i); if (s.pts[j][o] && s.pts[j].pin !== o && g > 0 && g < 12) shots += g < 7 ? 11 + g : 3; } if (s.bar[o]) shots += 6; v -= Math.min(shots, 34) / 36 * (K[6] + (mah ? r : 25 - r) * K[7]); }
+      if (q[c] > 4) v -= (q[c] - 4) * K[11];
     }
-    return v + s.bar[o] * 6 - s.bar[c] * 6;
+    return v + s.bar[o] * K[10] - s.bar[c] * K[10];
   },
   /* المعلم: بياخد أحسن 6 نقلات، ويحسب رد الخصم على كل رمية زهر ممكنة قبل ما يقرر */
-  think(s) {
+  think(s, wide = 6) {
     const c = s.turn, o = opp(c), ends = [], seen = new Set(); let cnt = 0;
-    (function go(st, path) { const L = st.off[c] === 15 ? [] : Taw.legal(st); if (!L.length) { ends.push({ v: st.off[c] === 15 ? 1e6 : Taw.value(st, c), st, path }); return; } for (const m of L) { if (++cnt > 2500) return; const n = Taw.clone(st); Taw.apply(n, m); const k = Taw.key(n); if (seen.has(k)) continue; seen.add(k); go(n, path.concat(m)); } })(Taw.clone(s), []);
-    ends.sort((a, b) => b.v - a.v); if (ends.length < 2 || ends[0].v >= 1e6) return ends[0] ? ends[0].path : []; const top = ends.slice(0, 6), bl = new Set(top.map(e => e.path.length)); if (bl.size > 1) return ends[0].path;
-    const reply = st => { let tot = 0; for (let a = 1; a < 7; a++) for (let b = a; b < 7; b++) { let n = Taw.clone(st); n.turn = o; Taw.roll(n, a, b); for (const d of n.dice.slice()) { let bn = null, bv = -1e9; for (const m of Taw.gen(n, d, o)) { const q = Taw.clone(n); Taw.apply(q, m, o); const v = Taw.value(q, o); if (v > bv) { bv = v; bn = q; } } if (bn) n = bn; } tot += (a === b ? 1 : 2) * (Taw.value(n, c) - Taw.value(n, o)) / 2; } return tot / 36; };
+    (function go(st, path) { const L = st.off[c] === 15 ? [] : Taw.legal(st); if (!L.length) { ends.push({ v: st.off[c] === 15 ? 1e6 : Taw.value(st, c, true), st, path }); return; } for (const m of L) { if (++cnt > 2500) return; const n = Taw.clone(st); Taw.apply(n, m); const k = Taw.key(n); if (seen.has(k)) continue; seen.add(k); go(n, path.concat(m)); } })(Taw.clone(s), []);
+    ends.sort((a, b) => b.v - a.v); if (ends.length < 2 || ends[0].v >= 1e6) return ends[0] ? ends[0].path : []; const top = ends.slice(0, wide), bl = new Set(top.map(e => e.path.length)); if (bl.size > 1) return ends[0].path;
+    const reply = st => { let tot = 0; for (let a = 1; a < 7; a++) for (let b = a; b < 7; b++) { let n = Taw.clone(st); n.turn = o; Taw.roll(n, a, b); for (const d of n.dice.slice()) { let bn = null, bv = -1e9; for (const m of Taw.gen(n, d, o)) { const q = Taw.clone(n); Taw.apply(q, m, o); const v = Taw.value(q, o, true); if (v > bv) { bv = v; bn = q; } } if (bn) n = bn; } tot += (a === b ? 1 : 2) * (Taw.value(n, c, true) - Taw.value(n, o, true)) / 2; } return tot / 36; };
     let best = top[0], bv = -1e9; for (const e of top) { const v = reply(e.st) + e.v * .35; if (v > bv) { bv = v; best = e; } } return best.path;
   },
-  ai(s) { // أحسن تسلسل نقلات
+  pick(s, lv = 3) { // بيرجّع تسلسل نقلات كامل
+    if (lv > 4) return Taw.think(s, 9); if (lv > 3) return Taw.ai(s, .2, true); if (lv > 2) return Taw.ai(s); if (lv > 1) return Taw.ai(s, 14);
+    const st = Taw.clone(s), out = []; while (st.dice.length && st.off[st.turn] < 15) { const L = Taw.legal(st); if (!L.length) break; const m = L[Math.floor(Math.random() * L.length)]; Taw.apply(st, m); out.push(m); } return Math.random() < .45 ? Taw.ai(s, 22) : out;
+  },
+  ai(s, noise = .2, pro) { // أحسن تسلسل نقلات
     const c = s.turn, seen = new Set(); let best = [], bv = -1e9, cnt = 0;
     (function go(st, path) {
       const L = st.off[c] === 15 ? [] : Taw.legal(st);
-      if (!L.length) { const v = (st.off[c] === 15 ? 1e6 : Taw.value(st, c)) + Math.random() * .2; if (v > bv) { bv = v; best = path; } return; }
+      if (!L.length) { const v = (st.off[c] === 15 ? 1e6 : Taw.value(st, c, pro)) + Math.random() * noise; if (v > bv) { bv = v; best = path; } return; }
       for (const m of L) { if (++cnt > 2500) return; const n = Taw.clone(st); Taw.apply(n, m); const k = Taw.key(n); if (seen.has(k)) continue; seen.add(k); go(n, path.concat(m)); }
     })(Taw.clone(s), []);
     return best;
@@ -229,9 +252,19 @@ const Bas = {
     const [a, b] = s.score; s.done = { rows, carry, match: Math.max(a, b) >= Bas.target && a !== b ? (a > b ? 0 : 1) : -1 };
   },
   /* المعلم: فاكر الورق اللي نزل كله، وبيجرّب كل ورقة قدام إيدين كتير ممكنة عند الخصم */
-  think(s, ms = 200) {
+  /* آخر توزيعة: ورق الخصم بقى معروف، فبيتحسب لآخر ورقة بالظبط */
+  solve(s) {
+    const me = s.turn, W = c => 1.15 + (c.r === 11 || c.r === 1 ? 1 : 0) + (c.r === 2 && c.s === 'C' ? 2 : 0) + (c.r === 10 && c.s === 'D' ? 3 : 0);
+    const go = (hs, fl, last, q, al, be) => { if (!hs[q].length) return [(last === q ? 1 : -1) * sum(fl.map(W)), 0]; let bi = 0; for (let i = 0; i < hs[q].length; i++) { const c = hs[q][i], t = Bas.take(c, fl), nh = hs.slice(); nh[q] = hs[q].filter((_, j) => j !== i); let v = 0, f = fl, l = last; if (t.idx.length) { v = W(c) + sum(t.idx.map(j => W(fl[j]))) + (t.basra ? 10 : 0); f = fl.filter((_, j) => !t.idx.includes(j)); l = q; } else f = fl.concat(c); v -= go(nh, f, l, 1 - q, v - be, v - al)[0]; if (v > al) { al = v; bi = i; } if (al >= be) break; } return [al, bi]; };
+    return go(s.hands.map(h => h.slice()), s.floor.slice(), s.last, me, -1e9, 1e9)[1];
+  },
+  pick(s, lv = 3) {
+    const h = s.hands[s.turn]; if (h.length < 2) return 0; if (lv < 2 && Math.random() < .55) return Math.floor(Math.random() * h.length); if (lv < 3 && Math.random() < .3) return Math.floor(Math.random() * h.length);
+    if (lv < 4) return Bas.ai(s); return lv > 4 && !s.deck.length ? Bas.solve(s) : Bas.think(s, lv > 4 ? 380 : 90, lv > 4 ? 500 : 40);
+  },
+  think(s, ms = 200, most = 300) {
     const p = s.turn, h = s.hands[p]; if (h.length < 2) return 0; const unk = s.hands[1 - p].concat(s.deck), no = s.hands[1 - p].length, sc = h.map(() => 0), t0 = Date.now(), W = c => 1.15 + (c.r === 11 || c.r === 1 ? 1 : 0) + (c.r === 2 && c.s === 'C' ? 2 : 0) + (c.r === 10 && c.s === 'D' ? 3 : 0); let k = 0;
-    while (k < 300 && (k < 10 || Date.now() - t0 < ms)) { k++; const u = shuffle(unk.slice()), hand = u.splice(0, no);
+    while (k < most && (k < 10 || Date.now() - t0 < ms)) { k++; const u = shuffle(unk.slice()), hand = u.splice(0, no);
       h.forEach((_, i) => { const st = { hands: p ? [hand.slice(), h.slice()] : [h.slice(), hand.slice()], floor: s.floor.slice(), last: s.last }; let q = p, f = i, v = 0;
         while (true) { const c = st.hands[q].splice(f, 1)[0], t = Bas.take(c, st.floor), g = q === p ? 1 : -1; if (t.idx.length) { v += g * (W(c) + sum(t.idx.map(j => W(st.floor[j]))) + (t.basra ? 10 : 0)); st.floor = st.floor.filter((_, j) => !t.idx.includes(j)); st.last = q; } else st.floor = st.floor.concat(c); q = 1 - q; if (!st.hands[q].length) break; f = Bas.ai({ hands: st.hands, floor: st.floor, turn: q }); }
         if (!u.length) v += (st.last === p ? 1 : -1) * sum(st.floor.map(W)); else { const jack = st.hands.flat().length; v -= jack; } if (h[i].r === 11 || komi(h[i])) v -= 2.5; sc[i] += v; }); }

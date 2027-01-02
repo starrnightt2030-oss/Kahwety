@@ -1,0 +1,35 @@
+// ألبوم الصور: صفحة لكل محافظة. الصور نفسها في IndexedDB، والفهرس في الحفظ. __album.add({g, k, cv|img, t}) من أي شاشة
+{
+const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg, MAX = 6; cfg.album = Array.isArray(cfg.album) ? cfg.album : []; const LS = 'kh_alb_', mem = {};
+/* k: open افتتاح، fin ليلة الختام، party مناسبة، me صورة القهوة */
+const KN = { open: 'يوم الافتتاح', fin: 'ليلة الختام', party: 'مناسبة', me: 'صورة القهوة' };
+let dbP = null; const db = () => dbP = dbP || new Promise(f => { try { const r = indexedDB.open('kh_album', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => f(r.result); r.onerror = () => f(null); setTimeout(() => f(null), 4000); } catch (e) { f(null); } });
+const tx = (m, fn) => db().then(d => d ? new Promise(f => { try { const t = d.transaction('p', m), q = fn(t.objectStore('p')); t.oncomplete = () => f(q.result === undefined ? true : q.result); t.onerror = t.onabort = () => f(null); } catch (e) { f(null); } }) : null);
+const small = u => new Promise(f => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), k = 320 / i.width; c.width = 320; c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); f(c.toDataURL('image/jpeg', .7)); }; i.onerror = () => f(u); i.src = u; });
+const get = id => mem[id] ? Promise.resolve(mem[id]) : tx('readonly', s => s.get(id)).then(u => { if (typeof u === 'string') return u; try { return localStorage.getItem(LS + id); } catch (e) { return null; } });
+const drop = id => { delete mem[id]; tx('readwrite', s => s.delete(id)); try { localStorage.removeItem(LS + id); } catch (e) {} };
+function add(o) {
+  const u = o.img || o.cv && o.cv.toDataURL('image/jpeg', .86); if (!u) return Promise.resolve(null); const id = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), e = { id, g: o.g | 0, k: o.k || 'me', t: o.t || '', d: Date.now() }; mem[id] = u; cfg.album.push(e);
+  const same = cfg.album.filter(x => x.g === e.g && x.k === e.k); if (same.length > MAX) { const x = same[0]; cfg.album.splice(cfg.album.indexOf(x), 1); drop(x.id); } cfg.albN = (cfg.albN || 0) + 1; T.save();
+  return tx('readwrite', s => s.put(u, id)).then(async ok => { if (!ok) try { localStorage.setItem(LS + id, await small(u)); } catch (x) {} return e; });
+}
+/* إطار الصورة: ورق قديم واسم القهوة والمناسبة */
+function frame(g, title, sub) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = W - 72, h = 1090, k = Math.max(r / g.width, h / g.height), sw = r / k, sh = h / k; x.fillStyle = '#f6e6c0'; x.fillRect(0, 0, W, H); x.drawImage(g, (g.width - sw) / 2, Math.max(0, (g.height - sh) * .42), sw, sh, 36, 36, r, h); x.strokeStyle = '#8a5a24'; x.lineWidth = 6; x.strokeRect(36, 36, r, h); x.lineWidth = 3; x.strokeRect(14, 14, W - 28, H - 28);
+  x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#8f2418'; x.font = '400 80px Rakkas,serif'; x.fillText(title, W / 2, 1228, W - 120); x.fillStyle = '#5a3a1a'; x.font = '600 32px "Readex Pro",Tahoma,sans-serif'; x.fillText(sub, W / 2, 1292, W - 120); return c;
+}
+const share = u => { if (window.KahwetyShare) KahwetyShare.postMessage(u.split(',')[1]); }, when = d => new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+/* ===== الشاشة ===== */
+let g = 0, P = null; const gmax = () => Math.max(Math.floor(window.__play.open() / 12), ...cfg.album.map(e => e.g));
+function open(n) {
+  if (!P) { P = document.createElement('section'); P.className = 'scr'; P.id = 'albP'; P.setAttribute('aria-label', 'ألبوم الصور'); P.innerHTML = '<div class="hd"><button class="panel sq" id="albX" aria-label="رجوع"><img src="a/ic_back.png" alt=""></button><h2>ألبوم الصور</h2><span class="panel m"><img src="a/ic_screen.png" alt=""><span id="albN"></span></span></div><div class="alB" id="albB"></div><div class="alN"><button class="btn b" id="albP1">السابقة</button><b id="albG"></b><button class="btn b" id="albP2">التالية</button></div>'; $('lifeP').after(P); $('albX').onclick = close; $('albP1').onclick = () => { T.snd('card'); open(g - 1); }; $('albP2').onclick = () => { T.snd('card'); open(g + 1); }; }
+  const mx = gmax(); g = Math.max(0, Math.min(mx, n ?? Math.floor(window.__play.open() / 12))); cfg.albN = 0; T.save(); $('albN').textContent = cfg.album.length; $('albG').textContent = `${g + 1} من ${mx + 1}`; $('albP1').disabled = !g; $('albP2').disabled = g >= mx;
+  const L = cfg.album.filter(e => e.g === g).sort((a, b) => a.d - b.d), slot = (k, h) => `<div class="alE"><img src="a/${{ open: 'ic_shop', fin: 'ic_star' }[k]}.png" alt=""><b>${KN[k]}</b><small>${h}</small></div>`, B = $('albB'); B.innerHTML = `<h3>${GOVS[g].n}</h3><div class="alG">${L.some(e => e.k === 'open') || !g ? '' : slot('open', 'صورة افتتاح القهوة مكانها هنا')}${L.map(e => `<button data-id="${e.id}"><img alt="${e.t || KN[e.k]}"><b>${e.t || KN[e.k]}</b><small>${when(e.d)}</small></button>`).join('')}${L.some(e => e.k === 'fin') ? '' : slot('fin', 'اكسب آخر ليلة في المحافظة واتصوّر مع النجوم')}</div>`; B.scrollTop = 0; L.forEach(e => get(e.id).then(u => { const b = B.querySelector(`[data-id="${e.id}"] img`); if (b) { if (u) b.src = u; else b.parentNode.classList.add('no'); } }));
+  B.onclick = async v => { const b = v.target.closest('[data-id]'); if (!b) return; const u = await get(b.dataset.id); if (u) big(u, b.querySelector('b').textContent); }; P.classList.add('show');
+}
+const close = () => { P && P.classList.remove('show'); };
+function big(u, t, f) { const can = !!window.KahwetyShare; T.modal(`<h2>${t}</h2><img class="haI" src="${u}" alt="${t}">${can ? '<button class="btn" id="mA">ابعتها لأصحابك</button>' : '<p class="nt2">خد لقطة شاشة عشان تبعتها.</p>'}<button class="btn b" id="mB">رجوع</button>`); $('mbox').onclick = null; if (can) $('mA').onclick = () => share(u); $('mB').onclick = () => { T.shut(); f && f(); }; }
+/* زرار الألبوم على الخريطة: بيفتح صفحة المحافظة اللي واقف عندها */
+{ const h = document.querySelector('#mapP .hd .m'); if (h) { const b = document.createElement('button'); b.className = 'panel sq'; b.setAttribute('aria-label', 'ألبوم الصور'); b.innerHTML = '<svg viewBox="0 0 48 48" width="30" aria-hidden="true"><rect x="9" y="5" width="28" height="33" rx="2" fill="#e0a13a" transform="rotate(-9 23 22)"/><rect x="12" y="8" width="28" height="34" rx="2" fill="#fff3da"/><rect x="15" y="11" width="22" height="21" fill="#3f97b5"/><path d="M15 32l7-10 5 6 4-5 6 9z" fill="#2f7a4a"/><circle cx="31" cy="16" r="3" fill="#ffd34d"/></svg>'; h.before(b); b.onclick = () => { T.snd('card'); const t = $('mapT').textContent, i = GOVS.findIndex(x => x.n === t); open(i < 0 ? undefined : i); }; } }
+window.__album = { add, get, frame, open, close, big, share, KN, count: n => cfg.album.filter(e => n === undefined || e.g === n).length, back() { if (P && P.classList.contains('show') && !T.shown()) { close(); return true; } return false; } };
+}

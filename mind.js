@@ -48,6 +48,7 @@ const SIT = [
   ['park', 'ic_street', 'ركنة قدام الباب', () => 'waiter', () => 1.1, [['نشوف له مكان على الناصية', () => { rep(2); cash(10); return 1; }], ['الركنة للزباين بس', () => { cash(15); return 2; }]], 3],
   ['joke', 'ic_mic', 'مين يقول نكتة؟', () => sit('n6'), () => (sad() ? 0 : Shift.goal(S)[2] ? 1.4 : .8), [['اللي يضحّك القهوة، شايه علينا', () => { cash(-10); calm(.2); return 1; }], ['بعد الشغل يا حبايبي', () => 2]], 0]
 ];
+SIT.push(...__talk.sits(cash, rep, calm)); /* موقف خاص بكل محافظة */
 /* الراجع من ليالي فاتت */
 const BACK = {
   note: f => ({ h: f.ok ? 'رجّع اللي على النوتة' : 'النوتة لسه مفتوحة', w: f.w, t: X.note[f.ok ? 4 : 5], o: f.ok ? [['تسلم، كنت متأكد', () => { cash(f.v); rep(2); M.f.note = 0; return 6; }]] : [['ولا يهمك، على راحتك', () => { rep(3); M.f.note = 0; return 7; }], ['نقسّمها على مرتين', () => { cash(10); M.f.note = 0; return 8; }]], k: 'note', ic: 'ic_book' }),
@@ -60,7 +61,7 @@ function begin(s, api, i) { S = s; A = api; n = i; cnt = 0; used = []; live = nu
 function choose() {
   { const q = window.__fate && __fate.owe(S, used); if (q) return q; }
   for (const k in BACK) { const f = M.f[k]; if (f && f.at !== undefined && f.at <= M.c && !used.includes('b' + k)) { used.push('b' + k); const b = BACK[k](f); return { ...b, back: 1 }; } }
-  const l = []; for (const q of SIT) { if (used.includes(q[0])) continue; const w = q[3](); if (!w) continue; let v = q[4](); if (v <= 0) continue; const ago = M.c - (M.seen[q[0]] ?? -99); v *= ago < 2 ? .12 : ago < 5 ? .5 : 1; l.push([v * (.55 + R() * .9), q, w]); } if (!l.length) return null; l.sort((a, b) => b[0] - a[0]); const [, q, w] = l[0]; used.push(q[0]); M.seen[q[0]] = M.c; return { k: q[0], ic: q[1], h: q[2], w, t: X[q[0]][0], o: q[5], miss: q[6] };
+  const l = []; for (const q of SIT) { if (used.includes(q[0])) continue; const w = q[3](); if (!w) continue; let v = q[4](); if (v <= 0) continue; const ago = M.c - (M.seen[q[0]] ?? -99); v *= ago < 3 ? .03 : ago < 7 ? .3 : 1; l.push([v * (.55 + R() * .9), q, w]); } if (!l.length) return null; l.sort((a, b) => b[0] - a[0]); const [, q, w] = l[0]; used.push(q[0]); M.seen[q[0]] = M.c; return { k: q[0], ic: q[1], h: q[2], w, t: __talk.v(w, X[q[0]][0]), o: q[5], miss: q[6] };
 }
 const NM = { waiter: 'زيكا', boss: 'المعلمة نعمة', coal: 'عم صابر', x2: 'زبون', x5: 'شاب', x6: 'راجل ببدلة', x8: 'شاب من الحتة' }, nm = w => NM[w] || (Shift.FOLK[w] || {}).n || 'زبون';
 function show(p) { // الفقاعة فوق صاحب الموقف. الشغل ماشي، وانت اللي تختار تدخل ولا تسيبها

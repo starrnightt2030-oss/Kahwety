@@ -47,7 +47,7 @@ const T = [
 const SEA = new Set(['c']), put = (s, g) => s.replace(/\{ن\}/g, g[0]).replace(/\{ك\}/g, g[1]).replace(/\{أ\}/g, g[5]).replace(/\{م\}/g, g[6]).replace(/\{ت\}/g, g[7]).replace(/\{ه1\}/g, g[8]).replace(/\{ه2\}/g, g[9]).replace(/\{ع\}/g, g[10]);
 NN.GOVS.length = 2; Object.assign(NN.GOVS[0], { st: 0, fl: 0 }); Object.assign(NN.GOVS[1], { st: 1, fl: 1, sea: 1 });
 G.forEach((g, x) => {
-  const id = x + 2; NN.GOVS.push({ n: g[0], area: g[1], map: 'map_' + g[2], st: g[3], fl: g[4], sea: SEA.has(g[2]) ? 1 : 0, mark: g[6], food: g[5] });
+  const id = x + 2; NN.GOVS.push({ n: g[0], area: g[1], map: 'map_' + g[2], st: g[3], fl: g[4], sea: SEA.has(g[2]) ? 1 : 0, mark: g[6], food: g[5], hz: [g[8], g[9]] });
   T.forEach((t, i) => { const base = 14 + x * .5; NN.NIGHTS.push({ t: put(t.t, g), bg: t.bg, l: t.l.map(([k, s]) => [k, put(s, g)]), q: [t.q[0], ...t.q.slice(1).map(o => o.map(s => put(s, g)))], shop: g[11][i],
     cfg: { size: 0, room: `g${id}${t.r}`, dur: 78 + (i > 8 ? 8 : 0), gap: 3.9, combo: Math.min(14, 9 + Math.floor(id / 5) + (i > 8 ? 1 : 0)), pat: Math.max(.92, 1.06 - x * .005), star: t.star || (i % 3 === 0 ? .2 : .1), fire: t.fire || 0, menu: t.menu.slice(), folk: t.folk.slice(), cr: t.cr, why: t.why, auto: 1, ...(t.vip ? { vip: t.vip } : {}), evs: (t.evs || []).map(([k, at]) => ({ k, at })), goal: { k: t.k, n: t.n || 1, ...(t.lost ? { lost: t.lost } : {}) } },
     eff: t.eff, goal: put(t.d, g).replace('{}', t.n || 1), win: `${240 + (id * 12 + i - 12) * 6} ج، ومحل ${g[11][i]} يفتح` }); });

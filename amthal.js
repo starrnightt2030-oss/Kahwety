@@ -19,10 +19,10 @@ lose:الحلو|مايكملش
 bye:مصير الحي|يتلاقى`;
 const ALL = [], G = {}; L.split('\n').forEach(r => { const [g, l] = r.split(/:(.*)/s); G[g] = l.split(';').map(x => { const [a, b] = x.split('|'); ALL.push({ n: ALL.length + 1, g, a, b, t: a + (a.length + b.length > 23 ? '، ' : ' ') + b }); return ALL.length; }); });
 /* أرقام الأمثال اللي اتسجلت: الملف a/s_am01.mp3 */
-const HAS = new Set(ALL.map(p => p.n)); let au = null; const last = [];
+const HAS = new Set(ALL.map(p => p.n)); let au = null;
 const A = {
   ALL, G,
-  pick(g) { const l = G[g].filter(n => !last.includes(n)), n = (l.length ? l : G[g])[Math.floor(Math.random() * (l.length || G[g].length))]; last.push(n); if (last.length > 12) last.shift(); return ALL[n - 1]; },
+  pick(g) { const t = window.__talk.lru('amthal', G[g].map(n => ALL[n - 1].t)); return ALL.find(p => p.t === t && p.g === g); },
   play(p) { A.hush(); if (window.__t.cfg.snd && HAS.has(p.n)) { au = new Audio(`a/s_am${String(p.n).padStart(2, '0')}.mp3`); au.play().catch(() => {}); } return p.t; },
   hush() { if (au) { au.pause(); au = null; } },
   say: g => A.play(A.pick(g))

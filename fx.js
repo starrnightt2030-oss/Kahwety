@@ -1,16 +1,38 @@
 // الإحساس: الاهتزاز، واللقطات البطيئة، واحتفال آخر الليلة
 {
 const $ = id => document.getElementById(id), T = window.__t, cfg = T.cfg, R = Math.random, COL = ['#ffd25a', '#e8483a', '#35b6a4', '#fff3df', '#7a5cd0'], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let k = 1, shotT = 0, skip = null; const now = () => performance.now();
+let k = 1, skip = null; const now = () => performance.now();
 /* الاهتزاز: نبضات قصيرة، وبتقف من الإعدادات */
 const PAT = { tap: 12, coin: 16, serve: 14, combo: [22, 40, 32], hit: 34, hurt: [60, 30, 60], ko: [40, 40, 130], win: [30, 60, 30, 60, 160], bad: [90], siren: [70, 90, 70] };
 const buzz = p => { if (cfg.hap === false || !navigator.vibrate) return; try { navigator.vibrate(PAT[p] || p); } catch (e) {} };
-/* لقطة: الكاميرا تقرّب على نقطة والوقت يبطأ، وبعدها كله يرجع لوحده */
-function shot(o) {
-  const sg = $('sg'), S = window.__play && __play.S; if (!sg || !S || calm || Fx.quick || shotT || $('fgt') || !E3.cur || !E3.cur.pr) return false; const [x, y] = E3.cur.pr(o.x, o.y, o.h || 1), z = o.z || 1.45, ms = o.ms || 1100;
-  sg.style.transformOrigin = `${x.toFixed(0)}px ${y.toFixed(0)}px`; sg.classList.add('cin'); sg.style.transform = `scale(${z})`; k = o.k || .35; const b = document.createElement('div'); b.className = 'cinB'; b.innerHTML = o.t ? `<b>${o.t}</b>` : ''; $('app').append(b);
-  shotT = setTimeout(() => { k = 1; sg.style.transform = ''; b.classList.add('off'); shotT = setTimeout(() => { sg.classList.remove('cin'); b.remove(); shotT = 0; }, 420); }, ms); return true;
+/* لقطة سينما: الكاميرا الحقيقية تنزل وتلف حوالين صاحب اللقطة، والشغل واقف لحد ما ترجع. دوسة تعدّيها.
+   o.who دالة بترجّع مكانه، أو x وy. o.keys مسار جاهز، أو لفة خفيفة لوحدها */
+let film = 0, filmB = null; function shot(o) {
+  const sg = $('sg'), S = window.__play && __play.S, C = window.E3 && E3.cur; if (!sg || !S || calm || Fx.quick || film || $('fgt') || !C || !C.cine) return false; const ms = o.ms || 1100, s = o.s || ms / 1000 + 2, d = o.d || (R() < .5 ? -1 : 1), r = o.r || 3.4, h = o.h || 1.2;
+  const keys = o.keys || [[0, .62 * d, r * 1.15, h + .75, h, 30], [s * .5, .12 * d, r, h + .4, h, 27], [s, -.34 * d, r * .94, h + .3, h, 26]]; film = 1; sg.classList.add('cin'); if (o.cut) { veil(1, 450); setTimeout(() => film && veil(0, 380), s * 1000 - 400); } const b = filmB = document.createElement('button'); b.className = 'cinB'; b.setAttribute('aria-label', 'عدّي اللقطة'); b.innerHTML = o.t ? `<b>${o.t}</b>` : ''; $('app').append(b);
+  const end = () => { if (!film) return; film = 0; sg.classList.remove('cin'); b.classList.add('off'); setTimeout(() => b.remove(), 400); if (filmB === b) filmB = null; if (o.cut) veil(1, 420); o.end && o.end(); }; C.cine({ keys, s, flip: o.flip, solo: o.solo, in: o.in, out: o.out, who: o.who || (() => [o.x, o.y]), end }); const g = now(); b.onclick = () => { if (now() - g > 500) { C.cut(1); b.classList.add('off'); } }; setTimeout(() => b.isConnected && b.classList.add('off'), Math.max(600, (s - (o.out ?? 1.4)) * 1000 + 250)); return true;
 }
+/* ستارة سودا بين لقطتين: on = بتفتح، وصفر = بتقفل */
+function veil(on, ms) { const e = document.createElement('i'); e.style.cssText = 'position:absolute;inset:0;background:#0a0406;z-index:1390;pointer-events:none'; $('app').append(e); e.animate([{ opacity: on ? 1 : 0 }, { opacity: on ? 0 : 1 }], { duration: ms, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => e.remove(), on ? ms : ms + 120); }
+/* ===== مسرح المناسبات: التجهيز قبل السهرة، ولفة الكاميرا مع أول داخل، والفك والرجوع بعدها ===== */
+const E0 = () => window.E3 && E3.cur && E3.cur.turn ? E3.cur : null, lay = () => { $('app').classList.toggle('s1', !!(E0() && E0().side)); dispatchEvent(new Event('resize')); };
+function turn(side, o = {}) {
+  const C = E0(), sg = $('sg'), S = window.__play && __play.S, fin = () => o.end && o.end(); if (!C || !sg || !S || C.side === side) { fin(); return false; } if (film) { setTimeout(() => { if (window.__play && __play.S === S && E0() === C) turn(side, o); }, 220); return true; }
+  if (calm || Fx.quick || E3.skip || document.hidden) { C.flip(side); calm && !Fx.quick && veil(1, 500); lay(); fin(); return false; }
+  film = 1; sg.classList.add('cin'); const b = filmB = document.createElement('button'); b.className = 'cinB'; b.setAttribute('aria-label', 'عدّي اللقطة'); b.innerHTML = o.t ? `<b>${o.t}</b>` : ''; $('app').append(b); const s = o.s || 7.5, g = now();
+  C.turn(side, { s, wide: o.wide, d: o.d || (R() < .5 ? -1 : 1), who: o.who, end() { if (!film) return; film = 0; lay(); sg.classList.remove('cin'); b.classList.add('off'); setTimeout(() => b.remove(), 400); if (filmB === b) filmB = null; fin(); } });
+  b.onclick = () => { if (now() - g > 500) { C.cut(1); b.classList.add('off'); } }; setTimeout(() => b.isConnected && b.classList.add('off'), (s - 1.2) * 1000); return true;
+}
+const has = () => { const S = window.__play && __play.S, C = E0(); return S && S.stg && C && C.set ? C : null; };
+/* المسرح بيتركّب قدام اللاعب في أول الليلة، وبعدين الكاميرا ترجع لمكانها العادي */
+function prep(o = {}) {
+  const C = has(), S = window.__play && __play.S; if (!C) return false; if (calm || Fx.quick || E3.skip || film) { C.build(1, .01); return false; }
+  C.set.set(0); setTimeout(() => has() === C && C.build(1, 3.4), 500); if (!shot({ who: () => Shift.spot(S), flip: 1, cut: 1, solo: 1, in: 0, out: 0, s: 5.4, t: o.t || '', keys: [[0, .42, 11.5, 4.6, 1.2, 42], [2.8, .16, 10.2, 3.3, 1.55, 42], [5.4, -.06, 8.8, 2.4, 1.7, 41]], end: o.end })) { C.build(1, .6); return false; } T.snd('bas'); return true;
+}
+/* أول واحد يدخل من الباب: الكاميرا تلف معاه لحد المسرح. بترجّع صح لو اللفة بدأت */
+const enter = (who, o = {}) => { const C = has(); return !!C && !C.side && !film && turn(1, { ...o, who }); };
+/* السهرة خلصت: المسرح يتفكّ، والكاميرا ترجع، والقهوة زي ما كانت */
+function strike(f) { const C = has(), S = window.__play && __play.S; if (!C) { f && f(); return; } const end = () => { S.stg = 0; turn(0, { s: 5.5, wide: 1, who: () => [0, 1080 + S.dz], end: f }); }; if (Fx.quick || E3.skip) { C.build(0, .01); return end(); } T.snd('bas'); C.build(0, 2.6, () => has() === C && end()); }
 /* وقفة خفيفة وقت الضربة */
 function stop(ms, v = .12) { if (calm || Fx.quick) return; const q = v; k = q; setTimeout(() => { if (k === q) k = 1; }, ms); }
 /* قصاقيص ملونة على الشاشة كلها */
@@ -27,9 +49,9 @@ function night(S, o, x, f) {
 /* بيسمع أحداث الوردية */
 function hear(l, S) {
   if (l.k === 'served') { if (S.combo && S.combo % 5 === 0) { buzz('combo'); ring(S.combo); } else buzz('serve'); } if (l.k === 'paid') buzz('coin'); if (l.k === 'gone') buzz('bad');
-  if (l.k === 'paid' && !S.hitG && S.t > 12 && !['lost', 'joy'].includes(S.cfg.goal.k) && Shift.goal(S)[2]) { S.hitG = 1; const x = l.seat; buzz('win'); if (x) shot({ x: x.x, y: x.y, h: .9, t: 'الهدف اتحقق!', ms: 1000 }); }
+  if (l.k === 'paid' && !S.hitG && S.t > 12 && !['lost', 'joy'].includes(S.cfg.goal.k) && Shift.goal(S)[2]) { S.hitG = 1; const x = l.seat; buzz('win'); if (x) shot({ who: () => [S.w.x, S.w.y], t: 'الهدف اتحقق!', s: 3.2, keys: [[0, .6, 4.2, 2.1, 1.05, 32], [1.6, .28, 3.7, 1.85, 1.12, 30], [3.2, -.05, 3.4, 1.7, 1.15, 29]] }); }
 }
 function ring(n) { const d = document.createElement('div'); d.className = 'cmb'; d.innerHTML = `<b>${n}</b><span>كومبو</span>`; $('app').append(d); setTimeout(() => d.remove(), 1000); }
-const Fx = { buzz, shot, stop, party, night, hear, win: false, quick: false, get k() { return k; }, back() { if (!skip) return false; skip(); return true; }, clear() { if (skip) skip(); k = 1; if (shotT) { clearTimeout(shotT); shotT = 0; } const s = $('sg'); if (s) { s.classList.remove('cin'); s.style.transform = ''; } document.querySelectorAll('.cinB,.cmb').forEach(e => e.remove()); } };
+const Fx = { buzz, shot, turn, prep, enter, strike, veil, get side() { const C = E0(); return C ? C.side || 0 : 0; }, stop, party, night, hear, win: false, quick: false, get k() { return k; }, get film() { return film; }, back() { if (!skip) return false; skip(); return true; }, clear() { if (skip) skip(); k = 1; film = 0; filmB = null; if (window.E3 && E3.cur && E3.cur.cn) { E3.cur.cn.end = null; E3.cur.cut(); } const s = $('sg'); if (s) s.classList.remove('cin'); document.querySelectorAll('.cinB,.cmb').forEach(e => e.remove()); } };
 window.__fx = Fx;
 }

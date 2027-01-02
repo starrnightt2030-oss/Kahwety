@@ -11,9 +11,13 @@ const go = a => a && a.paused && a.play().catch(() => {}), fade = (a, v) => { co
 const pool = {}; function fx(n, v = 1) { if (!cfg.snd || T.paused) return; const p = pool[n] = pool[n] || { i: 0, l: [0, 1, 2].map(() => new Audio(`a/s_${n}.mp3`)) }; const a = p.l[p.i++ % 3]; a.volume = Math.min(1, v * cfg.vol.fx); try { a.currentTime = 0; } catch (e) {} a.play().catch(() => {}); }
 const MAP = { tile: ['glass', .5], chk: ['clink', .4], bas: ['coin', .7], win: ['win', .7], dice: ['dice', .7], card: ['card', .6] };
 /* كلام الشخصيات: عدد الجُمل اللي اتسجلت من أول قايمة كل شخصية في lines.js */
-const HAS = {harb: 5, gwab: 5, sultan: 8, samia: 4, band: 4, newm: 4, oldm: 4, pres: 7, zik2: 6, zam: 7, ahly: 7, mtc: 6, want: 3, askari: 3, newf: 4, oldf: 4, bos2: 6, shaby: 2, gor: 2, nub: 2, boss: 124, amthal: 25, coal: 41, n3: 77, regular: 98, miser: 54, dither: 57, dj: 54, seller: 51, guest: 44, n5: 24, n6: 48, hurry: 59, groom: 38, n1: 32, n4: 53, n2: 12, hawi: 7, beg: 5, bride: 7, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 227, veg: 4, hay: 10, seha: 10, kahr: 11, dabet: 19, x8: 9, samir: 10, shark: 5, bol: 6, dahab: 6, sup: 6, x5: 4, x6: 13, awad: 12};
-const idx = (k, t) => { k = VO.SAME[k] || k; const i = (LINES[k] || []).indexOf(t); return i >= 0 && i < (HAS[k] || 0) ? `a/l_${k}_${String(i + 1).padStart(3, '0')}.mp3` : ''; };
-function say(k, t, force) { const f = idx(k, t); if (!f || !cfg.snd || T.paused) return false; if (voice && !voice.paused && !force) return false; hush(); voice = new Audio(f); voice.volume = Math.min(1, cfg.vol.voc); voice.play().catch(() => {}); return true; }
+const HAS = {sira: 56, shaer: 4, reis: 4, monsh: 4, badw: 4, samt: 6, waf: 4, hakam: 5, mesah: 3, ad_n5: 4, ad_n3: 4, ad_dither: 4, ad_n1: 4, ad_n6: 4, ad_n2: 4, ad_hurry: 4, ad_n4: 4, ummw: 2, bos3: 2, harb: 5, gwab: 5, sultan: 8, samia: 4, band: 4, newm: 4, oldm: 4, pres: 12, zik2: 6, zam: 7, ahly: 7, mtc: 6, want: 3, askari: 3, newf: 4, oldf: 4, bos2: 6, shaby: 2, gor: 2, nub: 2, boss: 124, amthal: 25, coal: 41, n3: 77, regular: 98, miser: 54, dither: 57, dj: 54, seller: 51, guest: 44, n5: 24, n6: 48, hurry: 59, groom: 38, n1: 32, n4: 53, n2: 12, hawi: 7, beg: 5, bride: 7, gas: 4, karo: 4, erk: 4, fol: 4, candy: 4, oil: 4, lift: 4, roba: 3, waiter: 227, veg: 4, hay: 10, seha: 10, kahr: 11, dabet: 19, x8: 9, samir: 10, shark: 5, bol: 6, dahab: 6, sup: 6, x5: 4, x6: 13, awad: 12};
+/* جُمل اتسجلت بعدين (more.js): بتتعرف بنص الشاشة، وأي رقم في النص بيعدّي */
+const FM = ['hurry', 'regular', 'n2', 'n4', 'bride', 'boss', 'guest', 'veg', 'gam', 'awatef', 'samia', 'ummw', 'seha', 'amthal', 'x2', 'x4', 'x7', 'oil'], MR = Object.entries(window.MORE || {}).map(([k, l]) => [k, l.map((t, i) => [new RegExp('^' + t.split(/\$\{[^}]*\}/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.{1,40}?')), `a/l_x_${k}_${String(i + 1).padStart(3, '0')}.mp3`, t.length])]);
+const more = (k, t, exact) => { const g = FM.includes(k) ? 'any_f' : 'any_m'; let b = null; for (const w of k ? [k, g] : MR.map(x => x[0]).filter(x => !x.startsWith('any'))) for (const [r, f, n] of (MR.find(x => x[0] === w) || [0, []])[1]) { const m = r.exec(t); if (m && (n > 11 || m[0].length >= t.trim().length) && (!b || m[0].length > b[1])) b = [f, m[0].length, w]; if (b && w === k && m) break; } return b; };
+const idx = (k, t) => { const f = idx0(k, t); if (f || !t) return f; const m = more(k, t); return m ? m[0] : ''; };
+const idx0 = (k, t) => { k = VO.SAME[k] || k; const l = LINES[k] || []; let i = l.indexOf(t); /* جملة متسجلة وبعدها كلام زيادة زي مبلغ الغرامة: الجملة نفسها تتقال */ if (i < 0 && t) { let n = 11; l.forEach((x, j) => { if (j < (HAS[k] || 0) && x.length > n && t.startsWith(x)) { n = x.length; i = j; } }); } return i >= 0 && i < (HAS[k] || 0) ? `a/l_${k}_${String(i + 1).padStart(3, '0')}.mp3` : ''; };
+let lastF = '', lastT = 0; function say(k, t, force) { const f = __talk.file(k, t) || idx(k, t); if (!f || !cfg.snd || T.paused) return false; if (voice && !voice.paused && !force) return false; hush(); lastF = f; lastT = Date.now(); voice = new Audio(f); voice.volume = Math.min(1, cfg.vol.voc); voice.play().catch(() => {}); return true; }
 const hush = () => { if (voice) { voice.pause(); voice = null; } };
 /* الجو: نسختين فوق بعض عشان التكرار مايبانش */
 function ambience(kind, v) { if (!amb || amb.kind !== kind) { if (amb) [amb.a, amb.b].forEach(x => x.pause()); amb = { kind, a: mk(`a/s_amb${kind}.mp3`), b: mk(`a/s_amb${kind}.mp3`), cur: 'a' }; } const c = amb[amb.cur], o = amb[amb.cur === 'a' ? 'b' : 'a']; if (c.duration && c.currentTime > c.duration - 1.8) { o.currentTime = 0; amb.cur = amb.cur === 'a' ? 'b' : 'a'; } fade(amb[amb.cur], v); fade(amb[amb.cur === 'a' ? 'b' : 'a'], 0); }
@@ -35,13 +39,13 @@ let shoutA = null; function shout() { if (!cfg.snd || T.paused || (shoutA && !sh
 let thm = null, thHome = false, thMute = false, said = false;
 function theme(off, d) {
   const home = !(window.__play && __play.S) && !T.G && !$('story').classList.contains('show'); if (!dbOk) return home;
-  if (home && !thHome) { thMute = false; if (thm) reTheme(); if (!said) { said = true; setTimeout(() => say('coal', VO.STAFF.coal.intro), 1500); } } thHome = home;
-  const on = home && !thMute && cfg.thm !== false; if (on && !thm) thm = ownPlay('theme') || mk('a/theme.mp3', 1); if (thm) fade(thm, on && !off ? cfg.vol.thm * d : 0); return on;
+  const wait = !!(window.__intro && __intro.on && !__intro.mus); if (home && !thHome && !wait) { thMute = false; if (thm) reTheme(); if (!said) { said = true; setTimeout(() => say('coal', VO.STAFF.coal.intro), 1500); } } if (!wait) thHome = home;
+  const on = home && !wait && !thMute && cfg.thm !== false && !(window.__open && __open.on); if (on && !thm) thm = ownPlay('theme') || mk('a/theme.mp3', 1); if (thm) fade(thm, on && !off ? cfg.vol.thm * d : 0); return on;
 }
 function reTheme() { if (thm) { thm.onended = null; thm.pause(); } thm = null; }
 function tick() {
   if (!ready) return; const S = window.__play && __play.S, story = $('story').classList.contains('show'), off = !cfg.snd || T.paused || document.hidden, talk = (voice && !voice.paused) || story, d = talk ? .22 : 1;
-  ambience(S && S.cfg.room[0] === 'a' ? 1 : 0, off ? 0 : cfg.vol.amb * d * (S ? .8 : .35)); const zf = !!(window.__street && __street.zaf) || !!(window.__fate && __fate.mus) || !!(window.__play && __play.show), th = theme(off, d) || zf; if (!th && cfg.rad.on && !live && !rad) tune(cfg.rad.i); liveTick(off || th, cfg.vol.rad * .75 * d * (story ? .4 : 1)); if (rad) fade(rad, off || th || !cfg.rad.on || live ? 0 : cfg.vol.rad * d * (story ? .4 : 1));
+  ambience(S && S.cfg.room[0] === 'a' ? 1 : 0, off ? 0 : cfg.vol.amb * d * (S ? .8 : .35)); const zf = __mix.live, th = theme(off || !!(window.__ev && __ev.promoOn), d) || zf; if (!th && cfg.rad.on && !live && !rad) tune(cfg.rad.i); liveTick(off || th, cfg.vol.rad * .75 * d * (story ? .4 : 1)); if (rad) fade(rad, off || th || !cfg.rad.on || live ? 0 : cfg.vol.rad * d * (story ? .4 : 1));
 }
 setInterval(tick, 90); const wake = () => { ready = true; tick(); }; if (app()) wake(); else addEventListener('pointerdown', wake, { once: true }); document.addEventListener('visibilitychange', () => { if (document.hidden) { [amb && amb.a, amb && amb.b, rad, voice, thm].forEach(a => a && a.pause()); lvEnd(); } });
 /* أغانيك من الموبايل: بتتحفظ على جهازك إنت بس */
@@ -92,5 +96,13 @@ function mineP() {
     if (d.d) { const o = own.splice(+d.d, 1)[0]; try { await tx('readwrite', q => q.delete(o.id)); } catch (er) {} reTheme(); thmBtn(); again(); } };
 }
 $('tRad').onclick = panel;
+/* الكروت: أي كلام مكتوب في كارت وليه تسجيل بيتقال لوحده، والجملتين ورا بعض بالدور */
+let mbT = 0, mbS = '', chain = 0; function cardSay() {
+  const B = $('mbox'); if (!B || !T.shown() || !cfg.snd) { mbS = ''; return; } const im = B.querySelector('img[src*="a/t_"]'), who = im && (im.getAttribute('src').match(/t_([a-z0-9_]+?)_[a-z]\./) || [])[1], Q = [];
+  for (const p of B.querySelectorAll('p')) { let t = p.textContent.replace(/\s+/g, ' ').trim(); while (t) { const q = who && more(who, t), m = q && q[2] === who ? q : more('', t) || q; if (!m) break; Q.push(m[0]); t = t.slice(m[1]).trim(); } }
+  const key = Q.join(); if (!key || key === mbS) return; mbS = key; if (voice && !voice.paused && Date.now() - lastT < 700 || Q.includes(lastF) && Date.now() - lastT < 15000) return;
+  const me = ++chain, go = () => { const f = Q.shift(); if (!f || me !== chain || !T.shown() || T.paused) return; hush(); lastF = f; lastT = Date.now(); voice = new Audio(f); voice.volume = Math.min(1, cfg.vol.voc); voice.onended = go; voice.play().catch(() => {}); }; go();
+}
+new MutationObserver(() => { clearTimeout(mbT); mbT = setTimeout(cardSay, 160); }).observe($('mbox'), { childList: true, subtree: true, characterData: true });
 window.__snd = { LIVE, get talking() { return !!voice && !voice.paused; }, mine() { muted0 = thMute; back1 = 1; mineP(); }, fx, say, hush, idx, panel, MAP, TR, HAS, get radio() { return rad; }, get theme() { return thm; }, own: k => ownPlay(k), get files() { return own; }, shout, guess, tick, get live() { return [live, lvS, lv]; }, get amb() { return amb && amb[amb.cur]; } };
 }
